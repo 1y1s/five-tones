@@ -1,111 +1,96 @@
 ==================================================================
-作品集发布步骤（照着做，20 分钟能上线）
+作品集与代码仓库：现状说明 + 以后怎么改
+（这份文件替代了之前的"照着做"版本，因为该做的都做完了）
 ==================================================================
 
-这个文件夹里有：
-  index.html            在线作品集首页（GitHub Pages 用）
-  resume.html           一页纸简历（网页版，可 Ctrl+P 存成 PDF）
-  吕欣雨-简历.pdf        一页纸简历（已排好版，可直接投递）
-  screenshots/          5 张项目截图（作品集和 README 都引用它）
-
-
-一、先把 TODO 填掉（5 分钟）
+一、已经上线的东西
 ------------------------------------------------------------------
-index.html 和 resume.html 里都写了 "TODO"，包含：
-  · 你的邮箱、GitHub 用户名
-  · 在线演示地址（部署完才有，见第四节）
-  · 实习 / 竞赛等真实经历（没有就把那一条删掉，别留空模板）
+代码仓库（公开）    https://github.com/1y1s/five-tones
+在线作品集（GitHub Pages，可直接发给 HR）
+                    https://1y1s.github.io/five-tones/
+在线简历（网页版，手机上也能看）
+                    https://1y1s.github.io/five-tones/resume.html
+本地 PDF 简历       作品集\吕欣雨-简历.pdf
 
-PDF 简历想改内容：改 resume.html → 浏览器打开 → Ctrl+P → 另存为 PDF。
-（截图里的简历是用脚本排的版，改 resume.html 后重新导出一份即可）
+仓库里的内容：4 个页面的网站源码 + Express/MySQL 后端 + 50 件乐器数据
++ 文档 + 作品集页 + 5 张截图。没有 node_modules、没有 .env、
+没有数据库备份（里面有真实手机号/邮箱，绝不能公开）。
 
 
-二、放到 GitHub 上（10 分钟）
+二、以后想改内容，怎么更新上线
 ------------------------------------------------------------------
-1. 装好 Git for Windows，在项目根目录（"项目-网站制作作业"）右键 → Git Bash Here
+情形 1：改了作品集页面（作品集\index.html、resume.html、换截图）
+   直接双击根目录的  更新作品集网页.bat
+   它会自动把页面复制到发布目录、提交、推送。
+   等 1 分钟刷新 https://1y1s.github.io/five-tones/ 就能看到。
 
-2. 先建 .gitignore（仓库根目录新建一个文件，内容如下）：
--------- 8< --------
-node_modules/
-.env
-*.log
-网站.zip
-操作视频.mp4
-数据库备份/
-.DS_Store
--------- 8< --------
-   ⚠️ 数据库备份里存着你几个真实账号的手机号/邮箱，绝对不能公开。
-   如果已经不小心提交过，删文件不够，要清掉历史记录，或者干脆删仓库重来。
+情形 2：改了网站本身的代码（网站\ 里的 html/css/js/server）
+   在根目录打开 Git Bash（或在"项目-网站制作作业"文件夹空白处右键
+   → Open Git Bash here），执行：
+       git add -A
+       git commit -m "说明这次改了什么"
+       git push
+   注意：改代码只更新 GitHub 上的源码，不会影响在线作品集页。
 
-3. 提交（分多次提交，别一次性推完，面试官会看 commit 记录）：
-   git init
-   git add 网站/index.html 网站/main.css 网站/main.js
-   git commit -m "初始化：首页与公共样式"
-   git add 网站/instruments-data.js 网站/instruments.html
-   git commit -m "乐器大全：50 件乐器的结构化数据与分类筛选"
-   git add 网站/song-detail.html 网站/data.js
-   git commit -m "曲目详情页与影视资料"
-   git add 网站/server 网站/user-data.js 网站/user.html 网站/user.js
-   git commit -m "全栈改造：用户系统、收藏/历史/下载与 MySQL 持久化"
-   git add 网站/theme.js 网站/theme-dark.css
-   git commit -m "主题系统：日间/夜间切换与防闪屏"
-   git add 使用说明.txt 数据库接入教程.md README.md 作品集
-   git commit -m "文档与作品集"
-
-4. 在 GitHub 网页上新建仓库 five-tones（不要勾选任何初始化文件），然后：
-   git branch -M main
-   git remote add origin https://github.com/你的用户名/five-tones.git
-   git push -u origin main
+情形 3：想把新截图放进 README
+   把图片存到 作品集\screenshots\，README 里用
+   ![](作品集/screenshots/文件名.png) 引用，然后按情形 2 推一次。
 
 
-三、上线作品集页（3 分钟）
+三、关于网络：github.com 在国内经常连不上
 ------------------------------------------------------------------
-1. 再建一个仓库，名字必须正好是：你的用户名.github.io
-2. 把 作品集 文件夹里的 index.html、resume.html、screenshots/ 推到那个仓库的根目录：
-   git clone https://github.com/你的用户名/你的用户名.github.io.git
-   （把 index.html / resume.html / screenshots 复制进去）
-   cd 你的用户名.github.io
-   git add .
-   git commit -m "作品集首页"
-   git push
-3. 等 1 分钟，访问 https://你的用户名.github.io
+现象：git push 报 "Failed to connect to github.com:443" 或
+      "Connection was reset"。
+原因：DNS 解析到的那个 GitHub IP 被墙了，换一个 IP 就能通。
+已经做的处理：仓库配置里固定了一个可用 IP（git config http.curloptResolve）。
 
-注意：GitHub Pages 只能放静态文件，所以这里放的是"作品集介绍页"，
-      真正的网站（Node + MySQL）需要单独部署，见下一节。
+如果哪天又推不动，换一个 IP 就行，在根目录执行（一条命令）：
+   "D:\1-软件\Git for windows\Git\cmd\git.exe" config http.curloptResolve "github.com:443:140.82.121.4"
+备用的几个 IP（哪个能用用哪个）：
+   140.82.113.3   140.82.121.4   20.27.177.113   20.200.245.247
+
+一键更新脚本里已经写好了"四条线路挨个试"，所以多数时候你只要重跑一次就行。
 
 
-四、把网站本身部署上线（可选，但强烈建议，1~2 小时）
+四、还需要你自己补的内容（别人替不了）
 ------------------------------------------------------------------
-为什么不能直接放 Pages：你的站点要靠 Node.js 跑后端、连 MySQL，Pages 只认静态文件。
+作品集页（作品集\index.html）
+  · 「经历」里"实习 / 教学实践 / 竞赛"那一条现在是占位文字，
+    有就按格式写（做了什么 + 服务对象 + 结果），没有就整段删掉。
+简历（作品集\resume.html 和 吕欣雨-简历.pdf）
+  · 电话没填（PDF 里已先去掉这一项，避免留 138-0000-0000 这种假号）
+  · GPA / 排名 / 奖学金（有就加一行，没有就不写）
+  · 现居写的是"深圳（可到武汉）"，如果不对告诉我改
+  · 页脚学院写的是"计算机与信息工程学院"，请核对是不是你们学院
 
-做法（Render + 云数据库，都有免费额度）：
-1. 云数据库：注册 Aiven 或 TiDB Cloud，建一个 MySQL 实例，记下 host / port / 用户名 / 密码
-2. 用数据库客户端连上去，依次执行：
-     server/sql/init.sql
-     server/sql/upgrade_v2.sql
-     server/sql/upgrade_v3.sql
-3. Render → New → Blueprint → 选 five-tones 仓库（根目录的 render.yaml 会被自动识别）
-4. 在 Render 控制台填环境变量：DB_HOST / DB_USER / DB_PASSWORD / DB_NAME / SESSION_SECRET
-5. 部署完成后拿到 https://xxx.onrender.com，把它填进 index.html 的"在线演示"按钮和 README
-
-如果 Render 对中文目录名报错，把「网站」重命名成 site，同时改：
-   · 启动网站.bat 里的路径
-   · render.yaml 的 rootDir
-   · README 的目录结构说明
+PDF 想改内容：
+  改 %TEMP%\build_resume_pdf.py 里对应的文字，重跑脚本；
+  或者改 resume.html 用浏览器 Ctrl+P 导出。
 
 
-五、二维码（可选，5 分钟）
+五、想把网站本身（带登录、收藏、数据库）也放上线（可选）
 ------------------------------------------------------------------
-纸质简历想放二维码：把 https://你的用户名.github.io 丢进
-https://cli.im 或草料二维码，生成 PNG，插到简历右上角或页脚。
+GitHub Pages 只能放静态文件，你的站点要跑 Node + MySQL，得另找地方：
+1. 云数据库：Aiven 或 TiDB Cloud 建一个 MySQL，依次导入
+      server/sql/init.sql、upgrade_v2.sql、upgrade_v3.sql
+2. Render → New → Blueprint → 选 five-tones 仓库（根目录 render.yaml 会自动识别）
+3. 在 Render 填环境变量：DB_HOST / DB_USER / DB_PASSWORD / DB_NAME / SESSION_SECRET
+4. 部署完拿到 https://xxx.onrender.com，把它填进 index.html 的按钮和 README
+（render.yaml 已经把 rootDir 设成「网站」，startCommand 是 node server/server.js）
 
 
-六、投递前的自检清单
+六、纸质简历加二维码（可选，5 分钟）
 ------------------------------------------------------------------
-□ 手机上打开作品集页，排版没有错位
-□ 点每个链接都能打开（演示地址、GitHub、邮箱）
-□ 仓库点了"Code"能看到代码，且没有 .env、没有数据库备份、没有 node_modules
-□ README 顶部的截图能正常显示
-□ 简历只占一页，PDF 文件名是「姓名-岗位-学校.pdf」这种，别用"简历1.pdf"
-□ 简历里的邮箱和电话是能打通的
+把 https://1y1s.github.io/five-tones/ 丢进 cli.im 或草料二维码，
+生成 PNG 插到简历页脚。
+
+
+七、投递前自检
+------------------------------------------------------------------
+□ 手机打开作品集页，排版没有错位
+□ 点每个链接都能打开：GitHub、邮箱、简历
+□ 仓库里看不到 .env、数据库备份、node_modules
+□ README 顶部截图能显示
+□ PDF 只有一页，文件名建议「吕欣雨-教育产品-湖北师范大学.pdf」
+□ 简历里邮箱能收到信（3438180277@qq.com）
 ==================================================================
