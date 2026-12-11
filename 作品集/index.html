@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吕欣雨 · 教育技术学 2026 届 | 作品集</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239c5b2e'/%3E%3Ctext x='16' y='24' font-size='20' text-anchor='middle' fill='%23faf6ef'%3E%E2%99%AA%3C/text%3E%3C/svg%3E">
+<meta name="description" content="吕欣雨的作品集：教育技术学 2026 届毕业生，擅长把知识结构做成可交互的网页产品。">
+<!--
+  ============================================================
+  这个文件就是你的在线作品集首页（GitHub Pages 用）
+  发布方法：
+    1. 在 GitHub 新建仓库，名字必须是  你的用户名.github.io
+    2. 把这个文件夹里的 index.html 和 screenshots 文件夹一起推上去
+    3. 等 1 分钟，访问 https://你的用户名.github.io 就能看到
+  需要改的地方都写了注释，搜索 "TODO" 就能找到
+  ============================================================
+-->
+<style>
+    :root {
+        --ink: #211b16;
+        --ink-soft: #4a413a;
+        --muted: #857a6d;
+        --cream: #faf6ef;
+        --cream-deep: #f1e9dc;
+        --line: #e2d6c4;
+        --accent: #9c5b2e;
+        --accent-soft: #c98a5b;
+        --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+        --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: var(--sans);
+        background: var(--cream);
+        color: var(--ink);
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 28px;
+    }
+
+    /* ---------- 顶部导航 ---------- */
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(250, 246, 239, .88);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 62px;
+    }
+
+    .nav-name {
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        letter-spacing: 2px;
+    }
+
+    .nav-links { display: flex; gap: 26px; font-size: .88rem; color: var(--ink-soft); }
+    .nav-links a { padding-bottom: 2px; border-bottom: 1px solid transparent; transition: border-color .2s, color .2s; }
+    .nav-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ---------- 首屏 ---------- */
+    .hero { padding-top: 96px; padding-bottom: 72px; }
+
+    .hero-eyebrow {
+        font-size: .8rem;
+        letter-spacing: 3px;
+        color: var(--accent);
+        margin-bottom: 22px;
+    }
+
+    .hero h1 {
+        font-family: var(--serif);
+        font-size: clamp(2.2rem, 6vw, 3.6rem);
+        line-height: 1.35;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .hero h1 em {
+        font-style: normal;
+        color: var(--accent);
+        border-bottom: 4px solid var(--cream-deep);
+    }
+
+    .hero p.lead {
+        margin-top: 26px;
+        max-width: 620px;
+        font-size: 1.02rem;
+        color: var(--ink-soft);
+    }
+
+    .hero-meta {
+        margin-top: 34px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        font-size: .88rem;
+        color: var(--muted);
+    }
+
+    .hero-meta a { border-bottom: 1px dashed var(--accent-soft); color: var(--ink-soft); }
+    .hero-meta a:hover { color: var(--accent); }
+
+    .hero-cta { margin-top: 38px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 2px;
+        font-size: .9rem;
+        border: 1px solid var(--ink);
+        transition: background .2s, color .2s, border-color .2s;
+    }
+
+    .btn.solid { background: var(--ink); color: var(--cream); }
+    .btn.solid:hover { background: var(--accent); border-color: var(--accent); }
+    .btn.ghost:hover { background: var(--ink); color: var(--cream); }
+
+    /* ---------- 通用区块 ---------- */
+    section { padding: 74px 0; border-top: 1px solid var(--line); }
+
+    .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 40px; }
+
+    .sec-index {
+        font-family: var(--serif);
+        font-size: .85rem;
+        color: var(--accent);
+        letter-spacing: 2px;
+    }
+
+    .sec-head h2 {
+        font-family: var(--serif);
+        font-size: 1.55rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .sec-head span.note { font-size: .82rem; color: var(--muted); }
+
+    /* ---------- 主打项目 ---------- */
+    .project {
+        display: grid;
+        grid-template-columns: 1.15fr .85fr;
+        gap: 46px;
+        align-items: start;
+    }
+
+    .project-shot {
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 10px;
+        box-shadow: 0 18px 40px -28px rgba(33, 27, 22, .6);
+    }
+
+    .project-shot img { display: block; width: 100%; height: auto; }
+
+    .project-shot .cap {
+        font-size: .76rem;
+        color: var(--muted);
+        padding: 8px 2px 2px;
+        letter-spacing: .5px;
+    }
+
+    .project h3 {
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .project .sub { font-size: .84rem; color: var(--accent); letter-spacing: 1px; margin-bottom: 20px; }
+
+    .project p.desc { font-size: .92rem; color: var(--ink-soft); margin-bottom: 18px; }
+
+    .bullets { list-style: none; margin-bottom: 24px; }
+
+    .bullets li {
+        position: relative;
+        padding-left: 18px;
+        font-size: .9rem;
+        color: var(--ink-soft);
+        margin-bottom: 10px;
+    }
+
+    .bullets li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: .72em;
+        width: 7px;
+        height: 1px;
+        background: var(--accent);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+
+    .tags span {
+        font-size: .76rem;
+        padding: 3px 10px;
+        border: 1px solid var(--line);
+        color: var(--ink-soft);
+        background: #fff;
+    }
+
+    .project-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .project-links a {
+        font-size: .85rem;
+        padding: 9px 18px;
+        border: 1px solid var(--ink);
+        transition: all .2s;
+    }
+    .project-links a.primary { background: var(--ink); color: var(--cream); }
+    .project-links a:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
+    .project-links a.primary:hover { background: var(--accent); color: #fff; }
+
+    .gallery {
+        margin-top: 44px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+
+    .gallery figure { border: 1px solid var(--line); background: #fff; padding: 8px; }
+    .gallery img { display: block; width: 100%; height: auto; }
+    .gallery figcaption { font-size: .74rem; color: var(--muted); padding-top: 8px; }
+
+    /* ---------- 能力 ---------- */
+    .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+
+    .skill-card h4 {
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .skill-card ul { list-style: none; }
+    .skill-card li { font-size: .87rem; color: var(--ink-soft); margin-bottom: 9px; padding-left: 0; }
+    .skill-card li b { color: var(--ink); font-weight: 600; }
+
+    /* ---------- 经历 ---------- */
+    .timeline { border-left: 1px solid var(--line); padding-left: 28px; }
+
+    .tl-item { position: relative; padding-bottom: 34px; }
+    .tl-item:last-child { padding-bottom: 0; }
+
+    .tl-item::before {
+        content: "";
+        position: absolute;
+        left: -33px;
+        top: 9px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 4px var(--cream);
+    }
+
+    .tl-time { font-size: .78rem; color: var(--accent); letter-spacing: 1px; margin-bottom: 4px; }
+    .tl-item h4 { font-family: var(--serif); font-size: 1.02rem; margin-bottom: 6px; }
+    .tl-item p { font-size: .88rem; color: var(--ink-soft); }
+
+    /* ---------- 结尾 ---------- */
+    .contact { text-align: center; padding: 88px 0; border-top: 1px solid var(--line); }
+    .contact h2 { font-family: var(--serif); font-size: 1.6rem; margin-bottom: 16px; }
+    .contact p { color: var(--ink-soft); font-size: .92rem; margin-bottom: 26px; }
+    .contact .mail {
+        font-family: var(--serif);
+        font-size: 1.25rem;
+        border-bottom: 1px solid var(--accent);
+        padding-bottom: 2px;
+    }
+
+    footer {
+        border-top: 1px solid var(--line);
+        padding: 26px 0 34px;
+        font-size: .76rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    /* ---------- 入场动画 ---------- */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .reveal { opacity: 1; transform: none; transition: none; }
+        html { scroll-behavior: auto; }
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 860px) {
+        .project { grid-template-columns: 1fr; gap: 28px; }
+        .skills { grid-template-columns: 1fr; gap: 26px; }
+        .gallery { grid-template-columns: 1fr 1fr; }
+        .hero { padding-top: 64px; padding-bottom: 48px; }
+        section { padding: 52px 0; }
+        .nav-links { gap: 16px; font-size: .8rem; }
+    }
+
+    @media (max-width: 520px) {
+        .gallery { grid-template-columns: 1fr; }
+        .nav-links { display: none; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="wrap nav">
+        <div class="nav-name">吕欣雨</div>
+        <nav class="nav-links">
+            <a href="#work">作品</a>
+            <a href="#skills">能力</a>
+            <a href="#exp">经历</a>
+            <a href="#contact">联系</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ==================== 首屏 ==================== -->
+<div class="wrap hero">
+    <div class="hero-eyebrow">教育技术学 · 2026 届本科</div>
+    <h1>把抽象的知识结构，<br>做成<em>点得动</em>的网页。</h1>
+    <p class="lead">
+        我是吕欣雨，湖北师范大学教育技术学专业 2026 届毕业生。
+        关注的学习场景是「怎么让人愿意多看一眼」——
+        从学习路径设计到前端实现，独立完成了一个传统音乐科普站点的全栈开发。
+    </p>
+    <div class="hero-meta">
+        <!-- TODO: 换成你的真实联系方式 -->
+        <span>求职方向：教育产品 / 教研 / 数字资源制作</span>
+        <a href="mailto:your@email.com">your@email.com</a>
+        <a href="https://github.com/yourname" target="_blank" rel="noopener">github.com/yourname</a>
+    </div>
+    <div class="hero-cta">
+        <a class="btn solid" href="#work">看作品</a>
+        <a class="btn ghost" href="resume.html">一页简历</a>
+    </div>
+</div>
+
+<!-- ==================== 作品 ==================== -->
+<section id="work">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <span class="sec-index">01</span>
+            <h2>作品</h2>
+            <span class="note">独立完成，从信息架构到后端实现</span>
+        </div>
+
+        <div class="project reveal">
+            <div class="project-shot">
+                <img src="screenshots/01-home.png" alt="五音通五脏网站首页">
+                <div class="cap">首页 · 五音与五脏的对应关系图解</div>
+            </div>
+
+            <div>
+                <h3>五音通五脏</h3>
+                <div class="sub">中国传统音律文化展示网 · 全栈项目</div>
+                <p class="desc">
+                    以《黄帝内经》「五音入五脏」为认知支架，把音律科普拆成
+                    「五音 → 五脏 → 乐器 → 曲目」四层下钻路径，避免传统科普站「信息平铺、看完即忘」的问题。
+                </p>
+                <ul class="bullets">
+                    <li>4 个页面 + Node.js/Express + MySQL 全栈，前端约 7,600 行、后端约 1,070 行、9 张数据表</li>
+                    <li>4 种登录方式与会话持久化；收藏 / 浏览 / 下载记录按类型分列、按时间倒序</li>
+                    <li>50 件乐器抽象为 16 个字段的结构化数据，详情页由数据驱动生成，缺字段自动降级</li>
+                    <li>日间 / 夜间主题免刷新切换，登录后跨设备同步；修复登录态竞态等 10+ 处缺陷</li>
+                </ul>
+                <div class="tags">
+                    <span>HTML / CSS / ES6</span>
+                    <span>Node.js</span>
+                    <span>Express</span>
+                    <span>MySQL</span>
+                    <span>RESTful API</span>
+                    <span>信息架构</span>
+                </div>
+                <div class="project-links">
+                    <!-- TODO: 换成你的真实链接 -->
+                    <a class="primary" href="https://your-demo-url.com" target="_blank" rel="noopener">在线演示 →</a>
+                    <a href="https://github.com/yourname/five-tones" target="_blank" rel="noopener">源码</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="gallery reveal">
+            <figure>
+                <img src="screenshots/02-instruments.png" alt="乐器大全页">
+                <figcaption>乐器大全 · 5 大类 50 件，卡片显示拼音与材质</figcaption>
+            </figure>
+            <figure>
+                <img src="screenshots/03-instrument-detail.png" alt="乐器详情弹窗">
+                <figcaption>乐器详情 · 7 段式统一模板，数据驱动渲染</figcaption>
+            </figure>
+            <figure>
+                <img src="screenshots/04-dark-home.png" alt="夜间模式">
+                <figcaption>夜间主题 · localStorage 提前打点，无闪白</figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 能力 ==================== -->
+<section id="skills">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <span class="sec-index">02</span>
+            <h2>能力</h2>
+            <span class="note">教育技术学的交叉位置：懂学习，也懂实现</span>
+        </div>
+
+        <div class="skills">
+            <div class="skill-card reveal">
+                <h4>教学设计与内容</h4>
+                <ul>
+                    <li><b>知识结构化</b>：把零散知识点整理成可下钻的层级，本项目即完整实践</li>
+                    <li><b>多媒体学习设计</b>：图文 + 音频 + 视频的组合与节奏控制</li>
+                    <li><b>课程资源制作</b>：讲解文档、操作手册、演示脚本（项目内附 3 份文档）</li>
+                </ul>
+            </div>
+            <div class="skill-card reveal">
+                <h4>前端与实现</h4>
+                <ul>
+                    <li><b>HTML / CSS / JavaScript</b>：响应式布局、原生组件、动效</li>
+                    <li><b>数据驱动渲染</b>：一份数据生成多页面，降低维护成本</li>
+                    <li><b>Node.js / Express</b>：RESTful 接口、会话与中间件</li>
+                    <li><b>MySQL</b>：表结构设计、多态关联、外键与事务</li>
+                </ul>
+            </div>
+            <div class="skill-card reveal">
+                <h4>工作方式</h4>
+                <ul>
+                    <li><b>需求迭代</b>：项目经历 4 轮改造，有完整的问题—方案—验收记录</li>
+                    <li><b>文档习惯</b>：代码全量中文注释，接口与数据库均有说明文档</li>
+                    <li><b>面向非技术用户</b>：一键启动脚本，交给同学即可运行</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 经历 ==================== -->
+<section id="exp">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <span class="sec-index">03</span>
+            <h2>经历</h2>
+            <span class="note">教育背景与实践</span>
+        </div>
+
+        <div class="timeline">
+            <div class="tl-item reveal">
+                <div class="tl-time">2022 — 2026</div>
+                <h4>湖北师范大学 · 教育技术学（本科）</h4>
+                <p>课程方向覆盖教学系统设计、多媒体技术、教育传播与信息技术教育；毕业设计围绕传统文化数字化传播展开。</p>
+            </div>
+            <div class="tl-item reveal">
+                <div class="tl-time">2025</div>
+                <h4>「五音通五脏」网站 · 独立开发</h4>
+                <p>从课程作业起步，经历「纯前端 → 全栈改造 → 交互修复 → 设置模块重做」四轮迭代，最终形成可演示的完整站点。</p>
+            </div>
+            <!-- TODO: 有实习 / 支教 / 竞赛 / 项目就照这个格式往下加，没有就整段删掉 -->
+            <div class="tl-item reveal">
+                <div class="tl-time">待补充</div>
+                <h4>实习 / 教学实践 / 竞赛</h4>
+                <p>一行写清「做了什么 + 服务对象 + 结果」，例如：为某中学设计信息技术课单元教案并在 X 个班级试讲。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 联系 ==================== -->
+<div class="contact" id="contact">
+    <div class="wrap">
+        <h2>聊聊？</h2>
+        <p>2026 年 6 月毕业，目前在北京 / 武汉寻找教育产品、教研与数字资源方向的机会。</p>
+        <!-- TODO: 换成你的真实邮箱 -->
+        <a class="mail" href="mailto:your@email.com">your@email.com</a>
+    </div>
+</div>
+
+<div class="wrap">
+    <footer>
+        <span>© 2026 吕欣雨 · 本站由手写 HTML/CSS 构建，无框架依赖</span>
+        <span>更新于 2026 年 12 月</span>
+    </footer>
+</div>
+
+<script>
+    // 滚动到可视区域时淡入（用 IntersectionObserver，比监听 scroll 更省性能）
+    (function () {
+        var items = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) {
+            items.forEach(function (el) { el.classList.add('in'); });
+            return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                    io.unobserve(entry.target);   // 进场一次就够，之后不再观察
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        items.forEach(function (el) { io.observe(el); });
+    })();
+</script>
+
+</body>
+</html>
