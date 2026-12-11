@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------
+# Render 部署配置（免费层可用）
+# 用法：
+#   1. 把项目推到 GitHub
+#   2. Render → New → Blueprint → 选这个仓库，它会自动读取本文件
+#   3. 在环境变量里逐个填 DB_HOST / DB_USER / DB_PASSWORD / DB_NAME / SESSION_SECRET
+#      （这些值不要写进仓库，sync: false 就是让它们只在控制台里填）
+#
+# 注意：Express 的静态资源根目录是「网站」这个文件夹（server.js 里 SITE_ROOT = __dirname/..），
+# 所以 rootDir 必须指向「网站」，而不是「网站/server」，否则页面能开但 404。
+# ---------------------------------------------------------------
+services:
+  - type: web
+    name: five-tones
+    runtime: node
+    plan: free
+    rootDir: 网站
+    buildCommand: cd server && npm install
+    startCommand: node server/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: 3306
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: five_tones
+      - key: SESSION_SECRET
+        sync: false
