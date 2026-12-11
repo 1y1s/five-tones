@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户中心 - 五音通五脏</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 夜间模式：样式覆盖 + 开关脚本（必须放在 <head>，否则刷新会先闪一下白底） -->
+    <link rel="stylesheet" href="theme-dark.css">
+    <script src="theme.js"></script>
+    <style>
+        /* 登录弹窗：方式切换标签 */
+        .login-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background-color: #f5f0e6;
+            padding: 6px;
+            border-radius: 10px;
+        }
+
+        .login-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background-color: transparent;
+            color: #7a6a55;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .login-tab.active {
+            background-color: #fff;
+            color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 手机验证码那一行 */
+        .code-row {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .code-row input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .code-btn {
+            white-space: nowrap;
+            padding: 0 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--primary-color);
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .code-btn:hover {
+            opacity: 0.9;
+        }
+
+        .code-btn:disabled {
+            background-color: #c9b8a8;
+            cursor: not-allowed;
+        }
+
+        .code-tip {
+            margin-top: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #8a6d3b;
+            min-height: 16px;
+        }
+
+        .code-tip strong {
+            color: #d35400;
+            letter-spacing: 3px;
+            font-size: 15px;
+        }
+
+        .pane-hint {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.7;
+            margin-top: 12px;
+        }
+
+        /* 已绑定的登录方式小标签 */
+        #user-identities {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+            line-height: 1.8;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background-color: #f5f0e6;
+            color: var(--primary-color);
+            font-size: 11px;
+            margin-right: 6px;
+        }
+
+        /* 收藏/历史条目上的类型标签 */
+        .item-type-tag {
+            display: inline-block;
+            padding: 1px 7px;
+            border-radius: 8px;
+            font-size: 11px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .item-type-tag.song { background-color: #e8f4fd; color: #2196f3; }
+        .item-type-tag.instrument { background-color: #fdf0e8; color: #e67e22; }
+
+        /* ===== 收藏 / 历史：曲目、乐器分两列 ===== */
+        .split-columns {
+            display: flex;
+            gap: 22px;
+            align-items: flex-start;
+        }
+
+        .split-col {
+            flex: 1 1 0;
+            min-width: 0;              /* 关键：不加这行，长曲名会把列撑开 */
+            background-color: #fdfaf5;
+            border: 1px solid rgba(150, 100, 60, 0.12);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .split-col-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 14px;
+            padding-bottom: 10px;
+            font-size: 16px;
+            color: var(--primary-color);
+            border-bottom: 2px solid rgba(150, 100, 60, 0.15);
+        }
+
+        .col-count {
+            margin-left: 2px;
+            padding: 0 8px;
+            border-radius: 10px;
+            background-color: var(--primary-color);
+            color: #fff;
+            font-size: 12px;
+            line-height: 18px;
+            font-weight: 400;
+        }
+
+        /* 两列里的条目改成「网格」布局：
+           第一行 = 图标 + 文字，第二行 = 按钮（独占一行、右对齐）。
+           不用 flex 是因为 flex-basis:100% 会算进 gap 和 padding，
+           容易把卡片撑破、按钮跑到卡片外面去。 */
+        .split-col .song-item,
+        .split-col .instrument-item {
+            display: grid !important;
+            grid-template-columns: auto minmax(0, 1fr);
+            grid-template-areas:
+                "icon info"
+                "actions actions";
+            column-gap: 10px;
+            row-gap: 6px;
+            padding: 12px;
+            min-width: 0;
+            justify-content: normal;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            cursor: default;
+        }
+
+        .split-col .song-item:hover,
+        .split-col .instrument-item:hover {
+            transform: none;
+        }
+
+        .split-col .item-icon {
+            grid-area: icon;
+            align-self: start;
+        }
+
+        .split-col .item-info {
+            grid-area: info;
+            min-width: 0;              /* 允许长曲名换行，而不是把列撑宽 */
+            overflow-wrap: anywhere;
+        }
+
+        .split-col .item-info h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+
+        .split-col .item-info p {
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+
+        .split-col .item-actions {
+            grid-area: actions;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-left: 0;
+        }
+
+        .split-col .empty-state {
+            padding: 18px 8px;
+        }
+
+        .split-col .empty-state p {
+            font-size: 13px;
+        }
+
+        .split-col .empty-state i {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        /* 屏幕窄的时候自动叠成一列，避免挤成一条线 */
+        @media (max-width: 860px) {
+            .split-columns {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .split-col {
+                width: 100%;
+            }
+        }
+
+        /* ==================== 设置页 ==================== */
+        /* 每个功能一个"区块"，区块之间用上边框 + 间距分开，比全部堆在一起清爽 */
+        .settings-section {
+            padding: 22px 0;
+            border-top: 1px solid #eee6da;
+        }
+
+        .settings-section:first-child {
+            border-top: none;
+            padding-top: 4px;
+        }
+
+        .settings-title {
+            font-size: 17px;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-desc {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 14px;
+            line-height: 1.7;
+        }
+
+        /* ---- 主题设置：两张可点击的预览卡片 ---- */
+        .theme-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .theme-card {
+            position: relative;
+            display: block;
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e6dccd;
+            border-radius: 14px;
+            background-color: #fffdf9;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .theme-card.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.12);
+        }
+
+        /* 预览图：用一个迷你界面示意深浅配色 */
+        .theme-preview {
+            height: 78px;
+            border-radius: 9px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 9px;
+            border: 1px solid #e6dccd;
+        }
+
+        .theme-preview .tp-bar {
+            height: 16px;
+        }
+
+        .theme-preview .tp-body {
+            flex: 1;
+            padding: 7px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .theme-preview .tp-card {
+            flex: 1;
+            border-radius: 5px;
+        }
+
+        /* 日间预览 */
+        .theme-preview.light {
+            background-color: #f5f0e6;
+        }
+        .theme-preview.light .tp-bar {
+            background-color: #8b4513;
+        }
+        .theme-preview.light .tp-card {
+            background-color: #ffffff;
+            border: 1px solid #e6dccd;
+        }
+
+        /* 夜间预览 */
+        .theme-preview.dark {
+            background-color: #17140f;
+            border-color: #40372e;
+        }
+        .theme-preview.dark .tp-bar {
+            background-color: #3a2a1c;
+        }
+        .theme-preview.dark .tp-card {
+            background-color: #2e2720;
+            border: 1px solid #40372e;
+        }
+
+        .theme-card-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .theme-card-label i {
+            color: var(--primary-color);
+        }
+
+        .theme-card-check {
+            font-size: 13px;
+            color: var(--primary-color);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .theme-card.active .theme-card-check {
+            opacity: 1;
+        }
+
+        /* ---- 账号与安全：一行一项 ---- */
+        .account-list {
+            border: 1px solid #eee6da;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .account-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 16px;
+            border-top: 1px solid #eee6da;
+            background-color: #fffdf9;
+            font-size: 14px;
+        }
+
+        .account-row:first-child {
+            border-top: none;
+        }
+
+        .account-row .ar-label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+
+        .account-row .ar-label i {
+            width: 16px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .account-row .ar-value {
+            color: var(--text-dark);
+            font-weight: 500;
+            text-align: right;
+            word-break: break-all;
+            min-width: 0;
+        }
+
+        .account-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* 危险操作按钮（注销） */
+        .danger-btn {
+            padding: 10px 18px;
+            border: 1px solid #e0a29a;
+            border-radius: 8px;
+            background-color: #fdf3f2;
+            color: #c0392b;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .danger-btn:hover {
+            background-color: #c0392b;
+            color: #fff;
+            border-color: #c0392b;
+        }
+
+        .settings-note {
+            margin-top: 10px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #b0807a;
+        }
+
+        /* ---- 反馈表单 ---- */
+        .feedback-form .form-group {
+            margin-bottom: 14px;
+        }
+
+        .feedback-form label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .feedback-form input[type="text"],
+        .feedback-form input[type="email"],
+        .feedback-form select,
+        .feedback-form textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e6dccd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            background-color: #fffdf9;
+            color: var(--text-dark);
+            box-sizing: border-box;
+        }
+
+        .feedback-form textarea {
+            min-height: 96px;
+            resize: vertical;
+        }
+
+        .feedback-form .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .feedback-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .feedback-tip {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 8px;
+            line-height: 1.7;
+        }
+
+        /* 设置页里的轻提示（轻 toast，不打断操作） */
+        .settings-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 40px;
+            transform: translateX(-50%) translateY(12px);
+            background-color: rgba(30, 24, 18, 0.92);
+            color: #fff;
+            padding: 11px 20px;
+            border-radius: 22px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 3000;
+            max-width: 80vw;
+        }
+
+        .settings-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 620px) {
+            .theme-cards,
+            .feedback-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        /* 夜间模式下，设置页自己的浅色底也要变深（内联样式优先级高，得用 !important 或直接写 html[data-theme] 前缀） */
+        html[data-theme="dark"] .settings-section {
+            border-top-color: rgba(255, 255, 255, 0.1);
+        }
+
+        html[data-theme="dark"] .theme-card {
+            background-color: #241f19;
+            border-color: #40372e;
+        }
+
+        html[data-theme="dark"] .theme-card.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(201, 138, 92, 0.18);
+        }
+
+        html[data-theme="dark"] .theme-card-label {
+            color: #e8e2d9;
+        }
+
+        html[data-theme="dark"] .account-list {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        html[data-theme="dark"] .account-row {
+            background-color: #241f19;
+            border-top-color: rgba(255, 255, 255, 0.08);
+            color: #e8e2d9;
+        }
+
+        html[data-theme="dark"] .account-row .ar-value {
+            color: #f0e9df;
+        }
+
+        html[data-theme="dark"] .danger-btn {
+            background-color: #3a2320;
+            border-color: #6d3b34;
+            color: #ff9c90;
+        }
+
+        html[data-theme="dark"] .danger-btn:hover {
+            background-color: #c0392b;
+            border-color: #c0392b;
+            color: #fff;
+        }
+
+        html[data-theme="dark"] .feedback-form input[type="text"],
+        html[data-theme="dark"] .feedback-form input[type="email"],
+        html[data-theme="dark"] .feedback-form select,
+        html[data-theme="dark"] .feedback-form textarea {
+            background-color: #1d1813;
+            border-color: #40372e;
+            color: #e8e2d9;
+        }
+
+        /* ---- 注销账号确认弹窗 ---- */
+        .danger-modal .modal-content {
+            max-width: 440px;
+        }
+
+        /* 弹窗头是深棕色底，红字会看不清，所以用白字 + 浅色警示图标 */
+        .danger-modal .modal-header h2 {
+            color: #ffffff;
+        }
+
+        .danger-modal .modal-header h2 i {
+            color: #ffd8bd;
+        }
+
+        .danger-modal p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        .danger-modal .danger-list {
+            margin: 0 0 14px 20px;
+            padding: 0;
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.9;
+        }
+
+        .danger-modal input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e0a29a;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            background-color: #fffdf9;
+            color: var(--text-dark);
+        }
+
+        .danger-modal .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <span>五音通五脏</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="instruments.html"><i class="fas fa-guitar"></i> 乐器大全</a></li>
+                    <!-- 反馈功能已移到「用户中心 → 设置 → 反馈」 -->
+                    <li><a href="user.html" class="active"><i class="fas fa-user"></i> 用户中心</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 用户中心内容 -->
+    <div class="container">
+        <div class="page-title">
+            <h1><i class="fas fa-user-circle"></i> 用户中心</h1>
+            <p>管理您的收藏、历史记录和个人信息</p>
+        </div>
+        
+        <div class="user-profile">
+            <div class="profile-header">
+                <div class="avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="profile-info">
+                    <h2 id="username">游客用户</h2>
+                    <p id="user-email">未登录</p>
+                    <p id="user-identities"></p>
+                    <button id="login-btn" class="profile-btn">
+                        <i class="fas fa-sign-in-alt"></i> 登录/注册
+                    </button>
+                </div>
+            </div>
+            
+            <div class="user-tabs">
+                <button class="tab-btn active" data-tab="favorites">
+                    <i class="fas fa-heart"></i> 我的收藏
+                </button>
+                <button class="tab-btn" data-tab="history">
+                    <i class="fas fa-history"></i> 浏览历史
+                </button>
+                <button class="tab-btn" data-tab="downloads">
+                    <i class="fas fa-download"></i> 下载记录
+                </button>
+                <button class="tab-btn" data-tab="settings">
+                    <i class="fas fa-cog"></i> 设置
+                </button>
+            </div>
+            
+            <div class="tab-content active" id="favorites-tab">
+                <div class="split-columns">
+                    <section class="split-col">
+                        <h4 class="split-col-title">
+                            <i class="fas fa-music"></i> 曲目
+                            <span class="col-count" id="fav-song-count">0</span>
+                        </h4>
+                        <div class="favorites-list" id="favorites-song-list">
+                            <div class="empty-state">
+                                <i class="fas fa-music"></i>
+                                <p>还没有收藏曲目</p>
+                                <p>在曲目详情页点❤即可收藏</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="split-col">
+                        <h4 class="split-col-title">
+                            <i class="fas fa-guitar"></i> 乐器
+                            <span class="col-count" id="fav-instrument-count">0</span>
+                        </h4>
+                        <div class="favorites-list" id="favorites-instrument-list">
+                            <div class="empty-state">
+                                <i class="fas fa-guitar"></i>
+                                <p>还没有收藏乐器</p>
+                                <p>在乐器卡片右上角点❤即可收藏</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="history-tab">
+                <div class="split-columns">
+                    <section class="split-col">
+                        <h4 class="split-col-title">
+                            <i class="fas fa-music"></i> 曲目
+                            <span class="col-count" id="his-song-count">0</span>
+                        </h4>
+                        <div class="history-list" id="history-song-list">
+                            <div class="empty-state">
+                                <i class="fas fa-music"></i>
+                                <p>还没有浏览过曲目</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="split-col">
+                        <h4 class="split-col-title">
+                            <i class="fas fa-guitar"></i> 乐器
+                            <span class="col-count" id="his-instrument-count">0</span>
+                        </h4>
+                        <div class="history-list" id="history-instrument-list">
+                            <div class="empty-state">
+                                <i class="fas fa-guitar"></i>
+                                <p>还没有浏览过乐器</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <button id="clear-history" class="action-btn">
+                    <i class="fas fa-trash"></i> 清空历史
+                </button>
+            </div>
+            
+            <div class="tab-content" id="downloads-tab">
+                <h3><i class="fas fa-download"></i> 下载记录</h3>
+                <div class="downloads-list" id="downloads-list">
+                    <div class="empty-state">
+                        <i class="fas fa-download"></i>
+                        <p>暂无下载记录</p>
+                        <p>在曲目详情页点击下载按钮获取视频</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 设置页：只保留「主题设置 / 账号与安全 / 反馈」三块 -->
+            <div class="tab-content" id="settings-tab">
+                <!-- ① 主题设置 -->
+                <section class="settings-section">
+                    <h3 class="settings-title"><i class="fas fa-palette"></i> 主题设置</h3>
+                    <p class="settings-desc">
+                        选择界面配色，点击后立即生效。登录状态下会同步到你的账号，
+                        换台电脑登录也会是同一个主题。
+                    </p>
+                    <div class="theme-cards">
+                        <button type="button" class="theme-card" data-theme-value="light">
+                            <div class="theme-preview light">
+                                <div class="tp-bar"></div>
+                                <div class="tp-body">
+                                    <div class="tp-card"></div>
+                                    <div class="tp-card"></div>
+                                </div>
+                            </div>
+                            <span class="theme-card-label">
+                                <span><i class="fas fa-sun"></i> 日间模式</span>
+                                <i class="fas fa-check-circle theme-card-check"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" class="theme-card" data-theme-value="dark">
+                            <div class="theme-preview dark">
+                                <div class="tp-bar"></div>
+                                <div class="tp-body">
+                                    <div class="tp-card"></div>
+                                    <div class="tp-card"></div>
+                                </div>
+                            </div>
+                            <span class="theme-card-label">
+                                <span><i class="fas fa-moon"></i> 夜间模式</span>
+                                <i class="fas fa-check-circle theme-card-check"></i>
+                            </span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ② 账号与安全 -->
+                <section class="settings-section">
+                    <h3 class="settings-title"><i class="fas fa-shield-alt"></i> 账号与安全</h3>
+                    <p class="settings-desc">查看当前账号的登录信息，或退出、注销账号。</p>
+
+                    <!-- 这些行由 user.js 的 renderAccountInfo() 填内容 -->
+                    <div class="account-list" id="account-info-list">
+                        <div class="account-row">
+                            <span class="ar-label"><i class="fas fa-user"></i> 用户名</span>
+                            <span class="ar-value" id="acc-username">未登录</span>
+                        </div>
+                        <div class="account-row">
+                            <span class="ar-label"><i class="fas fa-envelope"></i> 邮箱</span>
+                            <span class="ar-value" id="acc-email">—</span>
+                        </div>
+                        <div class="account-row">
+                            <span class="ar-label"><i class="fas fa-mobile-alt"></i> 手机号</span>
+                            <span class="ar-value" id="acc-phone">—</span>
+                        </div>
+                        <div class="account-row">
+                            <span class="ar-label"><i class="fas fa-key"></i> 登录方式</span>
+                            <span class="ar-value" id="acc-identities">—</span>
+                        </div>
+                    </div>
+
+                    <div class="account-actions">
+                        <button type="button" id="settings-logout" class="action-btn">
+                            <i class="fas fa-sign-out-alt"></i> 退出登录
+                        </button>
+                        <button type="button" id="settings-delete-account" class="danger-btn">
+                            <i class="fas fa-user-slash"></i> 注销账号
+                        </button>
+                    </div>
+                    <p class="settings-note">
+                        注销后，该账号以及它的收藏、浏览历史、下载记录、个人设置都会被永久删除，无法恢复。
+                    </p>
+                </section>
+
+                <!-- ③ 反馈（原来导航栏的"联系我们"搬到这里） -->
+                <section class="settings-section">
+                    <h3 class="settings-title"><i class="fas fa-comment-dots"></i> 反馈</h3>
+                    <p class="settings-desc">
+                        使用中遇到问题，或对页面内容、曲目资料有建议，都可以在这里告诉我们。
+                        也可以直接发邮件到 3438180277@qq.com。
+                    </p>
+
+                    <form id="settings-feedback-form" class="feedback-form">
+                        <div class="feedback-row">
+                            <div class="form-group">
+                                <label for="fb-name">称呼</label>
+                                <input type="text" id="fb-name" placeholder="怎么称呼你（可不填）" maxlength="30">
+                            </div>
+                            <div class="form-group">
+                                <label for="fb-email">联系方式</label>
+                                <input type="text" id="fb-email" placeholder="邮箱或手机号（可不填）" maxlength="60">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fb-type">反馈类型</label>
+                            <select id="fb-type">
+                                <option value="功能建议">功能建议</option>
+                                <option value="内容纠错">内容纠错</option>
+                                <option value="页面问题">页面问题（打不开、显示错乱等）</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fb-content">反馈内容 <span style="color:#c0392b">*</span></label>
+                            <textarea id="fb-content" placeholder="请描述你遇到的问题或想法…" maxlength="500"></textarea>
+                            <div class="char-count"><span id="fb-char-count">0</span>/500</div>
+                        </div>
+
+                        <button type="submit" id="settings-feedback-submit" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i> 提交反馈
+                        </button>
+                        <p class="feedback-tip">
+                            提交后会保存到本站后台，我们看到后会尽快处理。你的联系方式只用于回复这次反馈。
+                        </p>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注销账号确认弹窗 -->
+    <div id="delete-account-modal" class="modal danger-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> 注销账号</h2>
+                <button type="button" id="close-delete-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>这个操作<strong>不可撤销</strong>。注销后以下内容会被永久删除：</p>
+                <ul class="danger-list">
+                    <li>账号本身（用户名、邮箱、手机号绑定）</li>
+                    <li>我的收藏、浏览历史、下载记录</li>
+                    <li>个人设置（主题等）</li>
+                </ul>
+                <p>如果确定要继续，请在下面输入「注销」两个字：</p>
+                <input type="text" id="delete-confirm-input" placeholder="请输入：注销" autocomplete="off">
+                <div class="modal-actions">
+                    <button type="button" id="cancel-delete" class="cancel-btn">取消</button>
+                    <button type="button" id="confirm-delete" class="danger-btn">
+                        <i class="fas fa-user-slash"></i> 确认注销
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-sign-in-alt"></i> 用户登录</h2>
+                <button id="close-login-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="login-form">
+                    <!-- 登录方式切换 -->
+                    <div class="login-tabs">
+                        <button class="login-tab active" data-method="email">
+                            <i class="fas fa-envelope"></i> 邮箱密码
+                        </button>
+                        <button class="login-tab" data-method="phone">
+                            <i class="fas fa-mobile-alt"></i> 手机验证码
+                        </button>
+                    </div>
+
+                    <!-- 方式一：邮箱 + 密码 -->
+                    <div class="login-pane" id="pane-email">
+                        <div class="form-group">
+                            <label for="login-email"><i class="fas fa-envelope"></i> 邮箱</label>
+                            <input type="email" id="login-email" placeholder="请输入邮箱">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password"><i class="fas fa-lock"></i> 密码</label>
+                            <input type="password" id="login-password" placeholder="请输入密码">
+                        </div>
+
+                        <div class="form-options">
+                            <label>
+                                <input type="checkbox" id="remember-me"> 记住我
+                            </label>
+                            <a href="#" class="forgot-password">忘记密码？</a>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="login-submit" class="submit-btn">
+                                <i class="fas fa-sign-in-alt"></i> 登录
+                            </button>
+                            <button id="register-btn" class="cancel-btn">
+                                <i class="fas fa-user-plus"></i> 注册
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 方式二：手机号 + 验证码 -->
+                    <div class="login-pane" id="pane-phone" style="display:none;">
+                        <div class="form-group">
+                            <label for="login-phone"><i class="fas fa-mobile-alt"></i> 手机号</label>
+                            <input type="tel" id="login-phone" maxlength="11" placeholder="请输入 11 位手机号">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-code"><i class="fas fa-shield-alt"></i> 验证码</label>
+                            <div class="code-row">
+                                <input type="text" id="login-code" maxlength="6" placeholder="6 位数字验证码">
+                                <button type="button" id="send-code-btn" class="code-btn">获取验证码</button>
+                            </div>
+                            <div class="code-tip" id="code-tip"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="phone-login-submit" class="submit-btn">
+                                <i class="fas fa-sign-in-alt"></i> 登录 / 注册
+                            </button>
+                        </div>
+
+                        <p class="pane-hint">
+                            手机号没注册过会自动创建账号（验证码即注册）；<br>
+                            演示模式不会真的发短信，验证码会直接显示在上面。
+                        </p>
+                    </div>
+
+                    <div class="login-divider">
+                        <span>或使用第三方登录</span>
+                    </div>
+
+                    <div class="social-login">
+                        <button class="social-btn wechat" id="wechat-login-btn">
+                            <i class="fab fa-weixin"></i> 微信
+                        </button>
+                        <button class="social-btn qq" id="qq-login-btn">
+                            <i class="fab fa-qq"></i> QQ
+                        </button>
+                    </div>
+
+                    <p class="pane-hint" style="text-align:center;margin-top:14px;">
+                        QQ / 微信 为本地演示授权（真实上线需在开放平台注册应用获取 AppID）
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <p><i class="fas fa-university"></i> 湖北师范大学 计算机与信息工程学院</p>
+            <p><i class="fas fa-user"></i> 项目主持人：吕欣雨</p>
+            <div class="copyright">
+                <p>© 2025 五音通五脏——传统音律文化展示网. 版权所有.</p>
+                <p>本网站内容基于《乐记》《黄帝内经》等经典文献及权威文化平台整理，仅供学习交流使用。</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="user-data.js"></script>
+    <script src="user.js"></script>
+</body>
+</html>

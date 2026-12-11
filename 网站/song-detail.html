@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>曲目详情 - 五音通五脏</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 夜间模式：样式覆盖 + 开关脚本（必须放在 <head>，否则刷新会先闪一下白底） -->
+    <link rel="stylesheet" href="theme-dark.css">
+    <script src="theme.js"></script>
+    <style>
+        /* 收藏/取消收藏的轻提示 */
+        .song-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 40px;
+            transform: translate(-50%, 20px);
+            background: rgba(45, 35, 25, 0.92);
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 24px;
+            font-size: 15px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 9999;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        .song-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <span>五音通五脏</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="instruments.html"><i class="fas fa-guitar"></i> 乐器大全</a></li>
+                    <!-- 反馈功能已移到「用户中心 → 设置 → 反馈」 -->
+                    <li><a href="user.html"><i class="fas fa-user"></i> 用户中心</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 曲目详情内容 -->
+    <div class="container">
+        <div class="song-detail-page">
+            <a href="index.html" class="back-to-home">
+                <i class="fas fa-arrow-left"></i> 返回首页
+            </a>
+            
+            <div class="song-title-section">
+                <h1 id="song-title">加载中...</h1>
+                <span id="song-tone-tag" class="song-tone-tag"></span>
+            </div>
+            
+            <!-- 曲目操作按钮 -->
+            <div class="song-actions">
+                <button id="favorite-song" class="action-btn">
+                    <i class="far fa-heart"></i> 收藏曲目
+                </button>
+                <button id="download-song" class="action-btn download-btn">
+                    <i class="fas fa-download"></i> 下载视频
+                </button>
+            </div>
+            
+            <!-- 本地视频播放器 -->
+            <div class="song-video">
+                <video id="local-video-player" controls preload="metadata">
+                    <source id="video-source" src="" type="video/mp4">
+                    您的浏览器不支持HTML5视频播放，请使用现代浏览器访问。
+                </video>
+                <div class="video-hint">点击视频全屏播放</div>
+            </div>
+            
+            <div class="song-info">
+                <h2><i class="fas fa-info-circle"></i> 曲目信息</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h3>作曲者</h3>
+                        <p id="song-composer">加载中...</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>创作年代</h3>
+                        <p id="song-era">加载中...</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>所属五音</h3>
+                        <p id="song-tone">加载中...</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>对应五行</h3>
+                        <p id="song-element">加载中...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="song-intro">
+                <h2><i class="fas fa-book-open"></i> 曲目介绍</h2>
+                <p id="song-description">加载中...</p>
+            </div>
+            
+            <!-- 五音养生信息 -->
+            <div class="wellness-info">
+                <h2><i class="fas fa-heartbeat"></i> 五音养生功效</h2>
+                <div class="wellness-content" id="wellness-content">
+                    <!-- 动态加载养生信息 -->
+                </div>
+            </div>
+            
+            <!-- 相关乐器推荐 -->
+            <div class="related-instruments">
+                <h2><i class="fas fa-guitar"></i> 相关传统乐器</h2>
+                <div class="instruments-list" id="related-instruments">
+                    <!-- 动态加载相关乐器 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 反馈表单弹窗 -->
+    <div id="feedback-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-comment-alt"></i> 意见反馈</h2>
+                <button id="close-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">欢迎您为我们的网站提出宝贵意见和建议，我们将认真阅读每一条反馈！</p>
+                
+                <form id="feedback-form">
+                    <div class="form-group">
+                        <label for="feedback-name"><i class="fas fa-user"></i> 姓名 (可选)</label>
+                        <input type="text" id="feedback-name" placeholder="请输入您的姓名">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedback-email"><i class="fas fa-envelope"></i> 邮箱 (可选)</label>
+                        <input type="email" id="feedback-email" placeholder="请输入您的邮箱">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedback-type"><i class="fas fa-tag"></i> 反馈类型</label>
+                        <select id="feedback-type">
+                            <option value="suggestion">网站建议</option>
+                            <option value="bug">问题反馈</option>
+                            <option value="content">内容纠错</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedback-content"><i class="fas fa-edit"></i> 反馈内容 <span class="required">*</span></label>
+                        <textarea id="feedback-content" placeholder="请详细描述您的反馈内容..." rows="5" required></textarea>
+                        <div class="char-count">字数：<span id="char-counter">0</span>/500</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedback-rating"><i class="fas fa-star"></i> 网站评分</label>
+                        <div class="rating-container">
+                            <div class="rating-stars">
+                                <input type="radio" id="star5" name="rating" value="5">
+                                <label for="star5" title="非常好">&#9733;</label>
+                                <input type="radio" id="star4" name="rating" value="4">
+                                <label for="star4" title="好">&#9733;</label>
+                                <input type="radio" id="star3" name="rating" value="3">
+                                <label for="star3" title="一般">&#9733;</label>
+                                <input type="radio" id="star2" name="rating" value="2">
+                                <label for="star2" title="较差">&#9733;</label>
+                                <input type="radio" id="star1" name="rating" value="1">
+                                <label for="star1" title="非常差">&#9733;</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" id="submit-feedback" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i> 提交反馈
+                        </button>
+                        <button type="button" id="cancel-feedback" class="cancel-btn">
+                            <i class="fas fa-times"></i> 取消
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 反馈提交成功提示 -->
+    <div id="success-toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle toast-icon"></i>
+            <div class="toast-message">
+                <h3>反馈提交成功！</h3>
+                <p>感谢您的宝贵意见，我们会认真考虑您的建议。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下载成功提示 -->
+    <div id="download-toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-download toast-icon"></i>
+            <div class="toast-message">
+                <h3>下载开始！</h3>
+                <p id="download-message">视频正在下载中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录提示弹窗 -->
+    <div id="login-prompt-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-sign-in-alt"></i> 登录提示</h2>
+                <button id="close-login-prompt" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="login-prompt-content">
+                    <i class="fas fa-user-lock prompt-icon"></i>
+                    <h3>请先登录</h3>
+                    <p>收藏和下载功能需要登录后才能使用</p>
+                    <div class="prompt-actions">
+                        <button id="go-to-login" class="submit-btn">
+                            <i class="fas fa-sign-in-alt"></i> 前往登录
+                        </button>
+                        <button id="cancel-login-prompt" class="cancel-btn">
+                            <i class="fas fa-times"></i> 稍后再说
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <p><i class="fas fa-university"></i> 湖北师范大学 计算机与信息工程学院</p>
+            <p><i class="fas fa-user"></i> 项目主持人：吕欣雨</p>
+            <div class="copyright">
+                <p>© 2025 五音通五脏——传统音律文化展示网. 版权所有.</p>
+                <p>本网站内容基于《乐记》《黄帝内经》等经典文献及权威文化平台整理，仅供学习交流使用。</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 脚本文件 -->
+    <script src="data.js"></script>
+    <script src="user-data.js"></script>
+    <script src="video-player.js"></script>
+    <script src="feedback.js"></script>
+    <script>
+        // 获取URL参数
+        function getUrlParameter(name) {
+            name = name.replace(/[\[\]]/g, '\\$&');
+            const regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)');
+            const results = regex.exec(window.location.href);
+            if (!results) return null;
+            if (!results[2]) return '';
+            return decodeURIComponent(results[2].replace(/\+/g, ' '));
+        }
+        
+        // 五音养生信息
+        const wellnessInfo = {
+            "宫": {
+                title: "宫音养生",
+                description: "宫音属土，对应脾脏。脾为后天之本，气血生化之源。宫音乐曲平和、稳重、敦厚，有助健脾和胃，促进消化吸收。",
+                benefits: [
+                    "调节脾胃功能，改善食欲不振",
+                    "稳定情绪，缓解焦虑紧张",
+                    "促进气血生成，增强体力",
+                    "改善思虑过度导致的失眠"
+                ],
+                bestTime: "清晨 (5:00-7:00)",
+                food: "黄色食物如小米、玉米、南瓜",
+                emotion: "思伤脾，宫音可化解思虑过度"
+            },
+            "商": {
+                title: "商音养生",
+                description: "商音属金，对应肺脏。肺主气，司呼吸，通调水道。商音乐曲清脆、激昂、高亢，有助宣肺理气，增强肺功能。",
+                benefits: [
+                    "增强肺功能，改善呼吸系统问题",
+                    "提振精神，缓解疲劳困倦",
+                    "调节皮肤状态，改善肤质",
+                    "增强免疫力，预防感冒"
+                ],
+                bestTime: "午间 (11:00-13:00)",
+                food: "白色食物如白萝卜、梨、银耳",
+                emotion: "悲伤肺，商音可化解悲伤情绪"
+            },
+            "角": {
+                title: "角音养生",
+                description: "角音属木，对应肝脏。肝主疏泄，藏血，主筋。角音乐曲柔和、舒畅、生机勃勃，有助疏肝解郁，调和气血。",
+                benefits: [
+                    "疏肝解郁，缓解抑郁情绪",
+                    "改善眼睛疲劳，保护视力",
+                    "调节月经不调等妇科问题",
+                    "缓解肌肉紧张，改善睡眠"
+                ],
+                bestTime: "下午 (15:00-17:00)",
+                food: "绿色食物如菠菜、西兰花、绿豆",
+                emotion: "怒伤肝，角音可平复怒气"
+            },
+            "徵": {
+                title: "徵音养生",
+                description: "徵音属火，对应心脏。心主血脉，藏神。徵音乐曲热烈、欢快、明亮，有助温通心脉，安神定志。",
+                benefits: [
+                    "增强心脏功能，促进血液循环",
+                    "改善心悸、胸闷等症状",
+                    "提升精神状态，增强活力",
+                    "改善手脚冰凉等问题"
+                ],
+                bestTime: "傍晚 (17:00-19:00)",
+                food: "红色食物如红枣、红豆、番茄",
+                emotion: "喜伤心，徵音可调节过度兴奋"
+            },
+            "羽": {
+                title: "羽音养生",
+                description: "羽音属水，对应肾脏。肾为先天之本，藏精，主骨生髓。羽音乐曲清冷、柔美、深沉，有助滋补肾气，强健筋骨。",
+                benefits: [
+                    "滋补肾气，改善腰膝酸软",
+                    "增强记忆力，改善脑力疲劳",
+                    "调节内分泌，延缓衰老",
+                    "改善耳鸣、听力下降"
+                ],
+                bestTime: "夜晚 (21:00-23:00)",
+                food: "黑色食物如黑豆、黑芝麻、黑木耳",
+                emotion: "恐伤肾，羽音可化解恐惧情绪"
+            }
+        };
+        
+        // 相关乐器数据
+        const relatedInstruments = {
+            "宫": ["埙", "笙", "竽", "陶笛", "大鼓", "缶", "葫芦笙", "土鼓", "云锣", "低音编磬"],
+            "商": ["编钟", "铜钹", "锣", "高音古筝", "高音唢呐", "钟", "高音磬", "三角铁", "板胡", "金属口弦"],
+            "角": ["竹笛", "箫", "篪", "排箫", "木笛", "中高音二胡", "柳琴", "木琴", "筚篥", "木叶"],
+            "徵": ["琵琶", "古琴", "三弦", "月琴", "扬琴", "火不思", "热瓦普", "艾捷克", "高胡", "板鼓"],
+            "羽": ["古筝", "阮", "箜篌", "瑟", "坝", "葫芦丝", "巴乌", "洞箫", "坠胡", "马头琴"]
+        };
+        
+        // 加载曲目详情
+        document.addEventListener('DOMContentLoaded', function() {
+            const songName = getUrlParameter('name');
+            
+            if (songName && songData[songName]) {
+                // 更新页面标题
+                document.title = `${songName} - 五音通五脏`;
+                
+                // 更新曲目详情页内容
+                document.getElementById('song-title').textContent = `《${songName}》`;
+                document.getElementById('song-tone-tag').textContent = songData[songName].toneName;
+                document.getElementById('song-tone-tag').style.backgroundColor = songData[songName].color;
+                document.getElementById('song-composer').textContent = songData[songName].composer;
+                document.getElementById('song-era').textContent = songData[songName].era;
+                document.getElementById('song-tone').textContent = songData[songName].toneName;
+                document.getElementById('song-element').textContent = songData[songName].element;
+                document.getElementById('song-description').textContent = songData[songName].description;
+                
+                // 更新视频源
+                const videoPlayer = document.getElementById('local-video-player');
+                const videoSource = document.getElementById('video-source');
+                videoSource.src = songData[songName].videoFile;
+                
+                // 重新加载视频
+                videoPlayer.load();
+                
+                // 设置视频默认静音
+                videoPlayer.muted = true;
+                
+                // 更新五音养生信息
+                displayWellnessInfo(songData[songName].tone);
+                
+                // 更新相关乐器
+                displayRelatedInstruments(songData[songName].tone);
+                
+                // 更新收藏按钮状态
+                updateSongFavoriteButton(songName);
+                
+                // 绑定收藏按钮事件
+                const favoriteBtn = document.getElementById('favorite-song');
+                if (favoriteBtn) {
+                    favoriteBtn.addEventListener('click', function() {
+                        toggleSongFavorite(songName);
+                    });
+                }
+                
+                // 绑定下载按钮事件
+                const downloadBtn = document.getElementById('download-song');
+                if (downloadBtn) {
+                    downloadBtn.addEventListener('click', function() {
+                        downloadSongVideo(songName);
+                    });
+                }
+                
+                // 添加到浏览历史
+                // 注意：这里不能写成 if (userManager.isLoggedIn())，
+                // 因为页面刚打开时登录状态还在异步请求中，isLoggedIn() 一定是 false，
+                // 结果就是"曲目永远进不了浏览历史"。
+                // addHistory 内部会自己排队等 ready，所以直接调用即可。
+                userManager.addHistory('song', songName, {
+                    name: songName,
+                    tone: songData[songName].tone,
+                    toneName: songData[songName].toneName,
+                    composer: songData[songName].composer
+                });
+                
+            } else {
+                // 如果没有找到曲目，显示错误信息
+                document.getElementById('song-title').textContent = '曲目未找到';
+                document.getElementById('song-description').textContent = '抱歉，您请求的曲目不存在或已被移除。请返回首页选择其他曲目。';
+                
+                // 隐藏视频区域
+                document.querySelector('.song-video').style.display = 'none';
+                document.querySelector('.song-actions').style.display = 'none';
+                document.querySelector('.wellness-info').style.display = 'none';
+                document.querySelector('.related-instruments').style.display = 'none';
+            }
+            
+            // 为导航栏添加激活状态
+            const navLinks = document.querySelectorAll('nav a');
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === 'index.html') {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // 初始化反馈表单（从feedback.js）
+            if (typeof initFeedbackForm === 'function') {
+                initFeedbackForm();
+            }
+        });
+        
+        // 显示五音养生信息
+        function displayWellnessInfo(tone) {
+            const wellnessContent = document.getElementById('wellness-content');
+            const info = wellnessInfo[tone];
+            
+            if (!info) return;
+            
+            wellnessContent.innerHTML = `
+                <div class="wellness-header">
+                    <h3>${info.title}</h3>
+                    <p>${info.description}</p>
+                </div>
+                <div class="wellness-details">
+                    <div class="wellness-benefits">
+                        <h4><i class="fas fa-check-circle"></i> 主要功效</h4>
+                        <ul>
+                            ${info.benefits.map(benefit => `<li>${benefit}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="wellness-tips">
+                        <div class="wellness-tip">
+                            <h4><i class="fas fa-clock"></i> 最佳聆听时间</h4>
+                            <p>${info.bestTime}</p>
+                        </div>
+                        <div class="wellness-tip">
+                            <h4><i class="fas fa-utensils"></i> 搭配食物</h4>
+                            <p>${info.food}</p>
+                        </div>
+                        <div class="wellness-tip">
+                            <h4><i class="fas fa-heart"></i> 情绪调节</h4>
+                            <p>${info.emotion}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 显示相关乐器
+        function displayRelatedInstruments(tone) {
+            const instrumentsList = document.getElementById('related-instruments');
+            const instruments = relatedInstruments[tone] || [];
+            
+            if (instruments.length === 0) return;
+            
+            instrumentsList.innerHTML = '';
+            
+            // 只显示前6个乐器
+            instruments.slice(0, 6).forEach(instrumentName => {
+                const instrumentItem = document.createElement('div');
+                instrumentItem.className = 'instrument-item-small';
+                instrumentItem.innerHTML = `
+                    <div class="instrument-icon">
+                        <i class="fas fa-guitar"></i>
+                    </div>
+                    <div class="instrument-name">${instrumentName}</div>
+                `;
+                
+                // 点击乐器跳转到乐器页面（简化版）
+                instrumentItem.addEventListener('click', function() {
+                    alert(`乐器：${instrumentName}\n详细内容请在乐器大全页面查看`);
+                });
+                
+                instrumentsList.appendChild(instrumentItem);
+            });
+        }
+        
+        // 更新收藏按钮状态
+        function updateSongFavoriteButton(songName) {
+            const favoriteBtn = document.getElementById('favorite-song');
+            if (!favoriteBtn || !userManager) return;
+
+            // 【关键】登录状态是异步请求来的。页面刚打开时 _readyDone 还是 false，
+            // 此时 currentUser 为 null 只代表"还没问到"，不代表"没登录"。
+            // 直接判断 isLoggedIn() 会把已登录用户误判成未登录，
+            // 按钮就永远灰着显示"登录后收藏"——这就是之前曲目收藏失效的原因。
+            if (!userManager._readyDone) {
+                favoriteBtn.innerHTML = '<i class="far fa-heart"></i> 收藏曲目';
+                userManager.ready.then(() => updateSongFavoriteButton(songName));
+                return;
+            }
+
+            if (!userManager.isLoggedIn()) {
+                favoriteBtn.innerHTML = '<i class="far fa-heart"></i> 登录后收藏';
+                favoriteBtn.classList.remove('favorited');
+                // 故意不禁用：点了会弹登录提示，而不是死键点了没反应
+                favoriteBtn.disabled = false;
+                return;
+            }
+
+            const isFavorited = userManager.isFavorite('song', songName);
+
+            if (isFavorited) {
+                favoriteBtn.innerHTML = '<i class="fas fa-heart"></i> 已收藏';
+                favoriteBtn.classList.add('favorited');
+            } else {
+                favoriteBtn.innerHTML = '<i class="far fa-heart"></i> 收藏曲目';
+                favoriteBtn.classList.remove('favorited');
+            }
+
+            favoriteBtn.disabled = false;
+        }
+        
+        // 切换收藏状态
+        function toggleSongFavorite(songName) {
+            if (!userManager) return;
+
+            // 同上：登录状态还没拿到时，等 ready 结束再判断，避免误弹"请先登录"
+            if (!userManager._readyDone) {
+                userManager.ready.then(() => toggleSongFavorite(songName));
+                return;
+            }
+
+            if (!userManager.isLoggedIn()) {
+                showLoginPrompt();
+                return;
+            }
+            
+            const songDataItem = songData[songName];
+            const isFavorited = userManager.isFavorite('song', songName);
+            
+            if (isFavorited) {
+                // 取消收藏
+                userManager.removeFavorite('song', songName);
+                updateSongFavoriteButton(songName);
+                showSongToast('已取消收藏');
+            } else {
+                // 添加收藏
+                userManager.addFavorite('song', songName, {
+                    name: songName,
+                    tone: songDataItem.tone,
+                    toneName: songDataItem.toneName,
+                    composer: songDataItem.composer
+                });
+                updateSongFavoriteButton(songName);
+                
+                // 显示收藏成功提示
+                showFavoriteSuccess();
+            }
+        }
+
+        // 页面内的轻提示（不阻塞操作，2 秒后自动消失）
+        function showSongToast(message) {
+            let toast = document.getElementById('song-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'song-toast';
+                toast.className = 'song-toast';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+        
+        // 下载视频
+        function downloadSongVideo(songName) {
+            if (!userManager || !userManager.isLoggedIn()) {
+                showLoginPrompt();
+                return;
+            }
+            
+            const songDataItem = songData[songName];
+            
+            if (!songDataItem || !songDataItem.videoFile) {
+                alert('该曲目暂无视频文件');
+                return;
+            }
+            
+            const downloadBtn = document.getElementById('download-song');
+            if (!downloadBtn) return;
+            
+            // 显示下载中状态
+            downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 下载中...';
+            downloadBtn.disabled = true;
+            
+            // 显示下载提示
+            showDownloadToast('视频正在下载中...');
+            
+            // 模拟下载过程
+            setTimeout(() => {
+                try {
+                    // 创建下载链接
+                    const link = document.createElement('a');
+                    link.href = songDataItem.videoFile;
+                    link.download = `${songName}_演奏视频.mp4`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // 添加到用户下载记录
+                    userManager.addDownload('song', songName, {
+                        name: songName,
+                        fileName: `${songName}_演奏视频.mp4`,
+                        size: '约15MB',
+                        format: 'MP4'
+                    });
+                    
+                    // 更新下载提示
+                    showDownloadToast('下载完成！已添加到下载记录');
+                    
+                } catch (error) {
+                    console.error('下载失败:', error);
+                    showDownloadToast('下载失败，请稍后重试');
+                } finally {
+                    // 恢复按钮状态
+                    downloadBtn.innerHTML = '<i class="fas fa-download"></i> 下载视频';
+                    downloadBtn.disabled = false;
+                    
+                    // 3秒后隐藏下载提示
+                    setTimeout(() => {
+                        hideDownloadToast();
+                    }, 3000);
+                }
+            }, 1500);
+        }
+        
+        // 显示登录提示
+        function showLoginPrompt() {
+            const loginPromptModal = document.getElementById('login-prompt-modal');
+            const closeLoginPrompt = document.getElementById('close-login-prompt');
+            const goToLoginBtn = document.getElementById('go-to-login');
+            const cancelLoginPrompt = document.getElementById('cancel-login-prompt');
+            
+            if (!loginPromptModal) return;
+            
+            // 显示模态框
+            loginPromptModal.style.display = 'flex';
+            
+            // 绑定关闭事件
+            closeLoginPrompt.onclick = function() {
+                loginPromptModal.style.display = 'none';
+            };
+            
+            cancelLoginPrompt.onclick = function() {
+                loginPromptModal.style.display = 'none';
+            };
+            
+            // 点击模态框外部关闭
+            loginPromptModal.addEventListener('click', function(e) {
+                if (e.target === loginPromptModal) {
+                    loginPromptModal.style.display = 'none';
+                }
+            });
+            
+            // 前往登录页面
+            goToLoginBtn.onclick = function() {
+                loginPromptModal.style.display = 'none';
+                window.location.href = 'user.html';
+            };
+        }
+        
+        // 显示收藏成功提示
+        function showFavoriteSuccess() {
+            showSongToast('已收藏，可在「用户中心 → 我的收藏」查看');
+        }
+        
+        // 显示下载提示
+        function showDownloadToast(message) {
+            const downloadToast = document.getElementById('download-toast');
+            const downloadMessage = document.getElementById('download-message');
+            
+            if (!downloadToast || !downloadMessage) return;
+            
+            downloadMessage.textContent = message;
+            downloadToast.style.display = 'block';
+            
+            // 添加动画效果
+            downloadToast.style.animation = 'toastSlideIn 0.3s';
+        }
+        
+        // 隐藏下载提示
+        function hideDownloadToast() {
+            const downloadToast = document.getElementById('download-toast');
+            if (downloadToast) {
+                downloadToast.style.display = 'none';
+            }
+        }
+        
+        // 初始化反馈表单（如果feedback.js没有提供）
+        function initFeedbackForm() {
+            const openFeedbackBtn = document.getElementById('open-feedback');
+            const feedbackModal = document.getElementById('feedback-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            const cancelFeedbackBtn = document.getElementById('cancel-feedback');
+            
+            if (!openFeedbackBtn || !feedbackModal) return;
+            
+            // 打开反馈弹窗
+            openFeedbackBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                feedbackModal.style.display = 'flex';
+            });
+            
+            // 关闭反馈弹窗
+            function closeModal() {
+                feedbackModal.style.display = 'none';
+            }
+            
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', closeModal);
+            }
+            
+            if (cancelFeedbackBtn) {
+                cancelFeedbackBtn.addEventListener('click', closeModal);
+            }
+            
+            // 点击弹窗外部关闭弹窗
+            feedbackModal.addEventListener('click', function(e) {
+                if (e.target === feedbackModal) {
+                    closeModal();
+                }
+            });
+            
+            // 监听ESC键关闭弹窗
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && feedbackModal.style.display === 'flex') {
+                    closeModal();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

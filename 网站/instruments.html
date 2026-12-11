@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>传统乐器大全 - 五音通五脏</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 夜间模式：样式覆盖 + 开关脚本（必须放在 <head>，否则刷新会先闪一下白底） -->
+    <link rel="stylesheet" href="theme-dark.css">
+    <script src="theme.js"></script>
+    <style>
+        /* 乐器网格布局样式 */
+        .instruments-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .instrument-grid-item {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px 15px;
+            position: relative;
+        }
+
+        /* 卡片右上角的收藏爱心 */
+        .grid-fav {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.92);
+            color: #c0392b;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s;
+        }
+
+        .grid-fav:hover {
+            transform: scale(1.12);
+        }
+
+        .grid-fav.active {
+            background-color: #fdecea;
+        }
+        
+        .instrument-grid-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .instrument-grid-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+        
+        .instrument-grid-tone {
+            display: inline-block;
+            padding: 4px 12px;
+            background-color: #f0f0f0;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            /* 这里显示的是拼音，个别乐器拼音较长（如 zhōnggāoyīn èrhú），
+               所以限制宽度、超长用省略号，避免把卡片撑变形 */
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.3px;
+        }
+        
+        .instrument-grid-material {
+            color: #888;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        
+        /* 乐器详情弹窗滚动条样式 */
+        .modal-body {
+            max-height: 80vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .modal-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .instruments-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .instruments-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+            
+            .instrument-grid-item {
+                height: 130px;
+                padding: 15px 10px;
+            }
+            
+            .instrument-grid-name {
+                font-size: 1.1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .instruments-grid {
+                grid-template-columns: repeat(1, 1fr);
+            }
+            
+            .instrument-grid-item {
+                height: 120px;
+            }
+        }
+        
+        /* 乐器类别标签样式 */
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 30px 0;
+            justify-content: center;
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .category-tab {
+            padding: 10px 20px;
+            background-color: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+        
+        .category-tab:hover {
+            background-color: #e8e8e8;
+            transform: translateY(-2px);
+        }
+        
+        .category-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* 五音类别特定颜色 */
+        .category-gong.active { background-color: var(--accent-gong); border-color: var(--accent-gong); }
+        .category-shang.active { background-color: var(--accent-shang); border-color: var(--accent-shang); }
+        .category-jiao.active { background-color: var(--accent-jiao); border-color: var(--accent-jiao); }
+        .category-zhi.active { background-color: var(--accent-zhi); border-color: var(--accent-zhi); }
+        .category-yu.active { background-color: var(--accent-yu); border-color: var(--accent-yu); }
+        
+        /* 乐器详情表格样式 */
+        .info-table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        
+        .info-table th,
+        .info-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-table th {
+            background-color: #f9f9f9;
+            font-weight: bold;
+            color: var(--text-dark);
+            width: 120px;
+        }
+        
+        .info-table td {
+            color: var(--text-light);
+        }
+        
+        .info-table tr:last-child th,
+        .info-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .info-table tr:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <span>五音通五脏</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="instruments.html" class="active"><i class="fas fa-guitar"></i> 乐器大全</a></li>
+                    <!-- 反馈功能已移到「用户中心 → 设置 → 反馈」 -->
+                    <li><a href="user.html"><i class="fas fa-user"></i> 用户中心</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 乐器大全内容 -->
+    <div class="container">
+        <div class="page-title">
+            <h1>传统乐器大全</h1>
+            <p>探索中国传统乐器的丰富种类与独特魅力</p>
+        </div>
+        
+        <!-- 乐器分类导航 -->
+        <div class="category-tabs">
+            <button class="category-tab active" data-category="all">全部乐器</button>
+            <button class="category-tab category-gong" data-category="gong">宫音乐器</button>
+            <button class="category-tab category-shang" data-category="shang">商音乐器</button>
+            <button class="category-tab category-jiao" data-category="jiao">角音乐器</button>
+            <button class="category-tab category-zhi" data-category="zhi">徵音乐器</button>
+            <button class="category-tab category-yu" data-category="yu">羽音乐器</button>
+        </div>
+        
+        <!-- 乐器展示区 -->
+        <div class="instruments-grid" id="instruments-container">
+            <!-- 动态加载乐器网格 -->
+        </div>
+    </div>
+
+    <!-- 乐器详情弹窗 -->
+    <div id="instrument-modal" class="modal">
+        <div class="modal-content wide-modal">
+            <div class="modal-header">
+                <h2 id="modal-title"><i class="fas fa-guitar"></i> 乐器详情</h2>
+                <button id="close-instrument-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="instrument-detail">
+                    <div class="instrument-main">
+                        <img src="" id="instrument-img" alt="埙" class="instrument-image">
+                        <div class="instrument-basic">
+                            <h3 id="instrument-name">乐器名称</h3>
+                            <div class="instrument-info">
+                                <p><strong>所属五音：</strong><span id="instrument-tone"></span></p>
+                                <p><strong>乐器分类：</strong><span id="instrument-category"></span></p>
+                                <p><strong>历史时期：</strong><span id="instrument-era"></span></p>
+                                <p><strong>主要材质：</strong><span id="instrument-material"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 基本信息表格 -->
+                    <div class="instrument-section">
+                        <h3><i class="fas fa-info-circle"></i> 基本信息</h3>
+                        <div class="info-table-container">
+                            <table class="info-table">
+                                <tbody id="basic-info-table">
+                                    <!-- 基本信息动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 历史发展 -->
+                    <div class="instrument-section" id="history-section">
+                        <h3><i class="fas fa-history"></i> 历史发展</h3>
+                        <p id="history-content"></p>
+                    </div>
+                    
+                    <!-- 乐器结构 -->
+                    <div class="instrument-section" id="structure-section">
+                        <h3><i class="fas fa-cogs"></i> 乐器结构</h3>
+                        <p id="structure-content"></p>
+                    </div>
+                    
+                    <!-- 演奏技法 -->
+                    <div class="instrument-section" id="technique-section">
+                        <h3><i class="fas fa-music"></i> 演奏技法</h3>
+                        <p id="technique-content"></p>
+                    </div>
+                    
+                    <!-- 演奏名家 -->
+                    <div class="instrument-section" id="players-section">
+                        <h3><i class="fas fa-users"></i> 演奏名家</h3>
+                        <p id="players-content"></p>
+                    </div>
+                    
+                    <!-- 制作名家 -->
+                    <div class="instrument-section" id="makers-section">
+                        <h3><i class="fas fa-hammer"></i> 制作名家</h3>
+                        <p id="makers-content"></p>
+                    </div>
+                    
+                    <!-- 音色特点 -->
+                    <div class="instrument-section" id="sound-section">
+                        <h3><i class="fas fa-volume-up"></i> 音色特点</h3>
+                        <p id="sound-content"></p>
+                    </div>
+                    
+                    <!-- 应用场合 -->
+                    <div class="instrument-section" id="application-section">
+                        <h3><i class="fas fa-globe"></i> 应用场合</h3>
+                        <p id="application-content"></p>
+                    </div>
+                    
+                    <div class="instrument-video">
+                        <h3><i class="fas fa-play-circle"></i> 演奏视频</h3>
+                        <video controls class="demo-video" src="videos/乐器/埙.mp4">
+                            <source src="" type="video/mp4">
+                            您的浏览器不支持视频播放。
+                        </video>
+                    </div>
+                    
+                    <div class="instrument-actions">
+                        <button class="action-btn favorite-btn">
+                            <i class="far fa-heart"></i> 收藏
+                        </button>
+                        <button class="action-btn download-btn">
+                            <i class="fas fa-download"></i> 下载视频
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <p><i class="fas fa-university"></i> 湖北师范大学 计算机与信息工程学院</p>
+            <p><i class="fas fa-user"></i> 项目主持人：吕欣雨</p>
+            <div class="copyright">
+                <p>© 2025 五音通五脏——传统音律文化展示网. 版权所有.</p>
+                <p>本网站内容基于《乐记》《黄帝内经》等经典文献及权威文化平台整理，仅供学习交流使用。</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="instruments-data.js"></script>
+    <script src="user-data.js"></script>
+    <script src="instruments.js"></script>
+    <script>
+        // 乐器页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            const instrumentsContainer = document.getElementById('instruments-container');
+            const instrumentModal = document.getElementById('instrument-modal');
+            const closeModalBtn = document.getElementById('close-instrument-modal');
+            
+            // 当前选中的类别
+            let currentCategory = 'all';
+            
+            // 初始化乐器页面
+            function initInstrumentsPage() {
+                // 默认显示所有乐器
+                displayInstrumentsByCategory('all');
+                
+                // 绑定分类标签点击事件
+                categoryTabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        const category = this.getAttribute('data-category');
+                        
+                        // 更新标签状态
+                        categoryTabs.forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        // 显示对应类别的乐器
+                        displayInstrumentsByCategory(category);
+                        currentCategory = category;
+                    });
+                });
+                
+                // 绑定关闭模态框事件
+                closeModalBtn.addEventListener('click', closeInstrumentModal);
+                
+                // 点击模态框外部关闭
+                instrumentModal.addEventListener('click', function(e) {
+                    if (e.target === instrumentModal) {
+                        closeInstrumentModal();
+                    }
+                });
+                
+                // 绑定ESC键关闭模态框
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && instrumentModal.style.display === 'flex') {
+                        closeInstrumentModal();
+                    }
+                });
+            }
+            
+            // 按类别显示乐器
+            function displayInstrumentsByCategory(category) {
+                instrumentsContainer.innerHTML = '';
+                
+                if (category === 'all') {
+                    // 显示所有类别的乐器
+                    Object.keys(instrumentsData.categories).forEach(catKey => {
+                        const instruments = instrumentsByCategory[catKey] || [];
+                        displayInstrumentGrid(instruments, catKey);
+                    });
+                } else {
+                    // 显示特定类别的乐器
+                    const instruments = instrumentsByCategory[category] || [];
+                    displayInstrumentGrid(instruments, category);
+                }
+            }
+            
+            // 显示乐器网格
+            function displayInstrumentGrid(instruments, category) {
+                instruments.forEach(instrumentName => {
+                    const instrumentData = instrumentsData.instruments[instrumentName];
+                    const categoryData = instrumentsData.categories[category];
+                    
+                    // 创建乐器网格项
+                    const gridItem = document.createElement('div');
+                    gridItem.className = 'instrument-grid-item';
+                    gridItem.style.borderTop = `4px solid ${categoryData.color}`;
+                    
+                    // 设置乐器数据
+                    gridItem.setAttribute('data-name', instrumentName);
+                    gridItem.setAttribute('data-category', category);
+                    
+                    gridItem.innerHTML = `
+                        <button class="grid-fav" data-name="${instrumentName}" title="收藏这个乐器">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <div class="instrument-grid-name">${instrumentName}</div>
+                        <div class="instrument-grid-tone">${instrumentData && instrumentData.pinyin ? instrumentData.pinyin : categoryData.name}</div>
+                        <div class="instrument-grid-material">${instrumentData ? (instrumentData.info.material || '') : ''}</div>
+                    `;
+
+                    // 卡片右上角的爱心：阻止冒泡，避免同时打开详情弹窗
+                    const heartBtn = gridItem.querySelector('.grid-fav');
+                    heartBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        toggleInstrumentFavorite(instrumentName);
+                    });
+
+                    // 添加点击事件
+                    gridItem.addEventListener('click', function() {
+                        const instrumentName = this.getAttribute('data-name');
+                        openInstrumentModal(instrumentName);
+                    });
+
+                    instrumentsContainer.appendChild(gridItem);
+                });
+            }
+            
+            // 生成一张「占位图」（SVG 直接写在页面里，不产生任何图片文件，也不需要联网）
+            // 参数：name 乐器名，pinyin 拼音（可为空）
+            function buildPlaceholderImage(name, pinyin) {
+                // 夜间模式换了底色，占位图也跟着换，不然会突然闪一块亮白
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const bgColor   = isDark ? '#2a2622' : '#f7f1e8';
+                const lineColor = isDark ? '#4a423a' : '#e0d3bf';
+                const textColor = isDark ? '#e8dcc8' : '#6b5744';
+                const subColor  = isDark ? '#a89a86' : '#9c8b76';
+
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+                    <rect width="400" height="300" fill="${bgColor}"/>
+                    <circle cx="200" cy="150" r="96" fill="none" stroke="${lineColor}" stroke-width="2"/>
+                    <circle cx="200" cy="150" r="82" fill="none" stroke="${lineColor}" stroke-width="1"/>
+                    <circle cx="200" cy="150" r="10" fill="${lineColor}"/>
+                    <text x="200" y="146" text-anchor="middle" font-family="KaiTi,STKaiti,serif" font-size="46" fill="${textColor}">${name}</text>
+                    <text x="200" y="182" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="${subColor}">${pinyin}</text>
+                    <text x="200" y="272" text-anchor="middle" font-family="KaiTi,STKaiti,serif" font-size="14" fill="${subColor}">暂无实拍图</text>
+                </svg>`;
+
+                // encodeURIComponent 把中文和特殊字符转义，这样浏览器才认这个 data: 地址
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            }
+
+            // 打开乐器详情模态框
+            function openInstrumentModal(instrumentName) {
+                const instrumentData = instrumentsData.instruments[instrumentName];
+
+                if (!instrumentData) {
+                    alert('该乐器详细信息暂未收录');
+                    return;
+                }
+
+                const categoryData = instrumentsData.categories[instrumentData.category];
+                
+                // 更新模态框标题
+                document.getElementById('modal-title').innerHTML = `<i class="fas fa-guitar"></i> ${instrumentName}详情`;
+                
+                // 更新基本信息
+                document.getElementById('instrument-name').textContent = instrumentName;
+                document.getElementById('instrument-tone').textContent = `${categoryData.name} · ${instrumentData.tone}音`;
+                document.getElementById('instrument-category').textContent = instrumentData.info.category || '--';
+                document.getElementById('instrument-era').textContent = instrumentData.info.era || '--';
+                document.getElementById('instrument-material').textContent = instrumentData.info.material || '--';
+                
+                // 更新乐器图片
+                const instrumentImg = document.getElementById('instrument-img');
+                if (instrumentData.image) {
+                    instrumentImg.src = instrumentData.image;
+                } else {
+                    // 没有实拍图时，用一张「带名字的占位图」代替
+                    // 好处：不依赖网络（原来的 Unsplash 外链断网就变白框），且一眼能看出是哪个乐器
+                    instrumentImg.src = buildPlaceholderImage(instrumentName, instrumentData.pinyin || '');
+                }
+                instrumentImg.alt = instrumentName;
+                instrumentImg.style.display = 'block';
+                
+                // 更新基本信息表格
+                const basicInfoTable = document.getElementById('basic-info-table');
+                basicInfoTable.innerHTML = '';
+                
+                // 添加基本信息行
+                const basicInfoFields = [
+                    { label: '中文名', value: instrumentData.info.chineseName || instrumentName },
+                    { label: '拼    音', value: instrumentData.pinyin || '--' },
+                    { label: '外文名', value: instrumentData.info.englishName || '--' },
+                    { label: '材    料', value: instrumentData.info.material || '--' },
+                    { label: '类    别', value: instrumentData.info.category || '--' },
+                    { label: '种    类', value: instrumentData.info.types || '--' },
+                    { label: '按外观分', value: instrumentData.info.shapeTypes || '--' },
+                    { label: '材质分类', value: instrumentData.info.materialTypes || '--' },
+                    { label: '制作方法', value: instrumentData.info.makingMethod || '--' }
+                ];
+                
+                basicInfoFields.forEach(field => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <th>${field.label}</th>
+                        <td>${field.value}</td>
+                    `;
+                    basicInfoTable.appendChild(row);
+                });
+                
+                // 更新各个部分内容
+                const sections = [
+                    { id: 'history', content: instrumentData.info.history },
+                    { id: 'structure', content: instrumentData.info.structure },
+                    { id: 'technique', content: instrumentData.info.playingTechniques },
+                    { id: 'players', content: instrumentData.info.famousPlayers },
+                    { id: 'makers', content: instrumentData.info.famousMakers },
+                    { id: 'sound', content: instrumentData.info.soundCharacteristics },
+                    { id: 'application', content: instrumentData.info.application }
+                ];
+                
+                sections.forEach(section => {
+                    const contentElement = document.getElementById(`${section.id}-content`);
+                    if (contentElement) {
+                        if (section.content) {
+                            contentElement.textContent = section.content;
+                            contentElement.parentElement.style.display = 'block';
+                        } else {
+                            contentElement.parentElement.style.display = 'none';
+                        }
+                    }
+                });
+                
+                // 更新演示视频
+                const demoVideo = document.querySelector('.demo-video source');
+                if (instrumentData.demoVideo) {
+                    demoVideo.src = instrumentData.demoVideo;
+                    demoVideo.parentElement.load();
+                    demoVideo.parentElement.style.display = 'block';
+                } else {
+                    demoVideo.parentElement.style.display = 'none';
+                }
+                
+                // 记录一次浏览历史（写进数据库的 history 表）
+                if (userManager.isLoggedIn()) {
+                    userManager.addHistory('instrument', instrumentName, {
+                        name: instrumentName,
+                        tone: instrumentData.tone,
+                        category: instrumentData.category
+                    });
+                }
+
+                // 更新收藏按钮状态
+                updateFavoriteButton(instrumentName);
+                
+                // 绑定下载按钮事件
+                const downloadBtn = document.querySelector('.download-btn');
+                downloadBtn.onclick = function() {
+                    downloadInstrumentDemo(instrumentName);
+                };
+                
+                // 显示模态框
+                instrumentModal.style.display = 'flex';
+            }
+            
+            // 关闭乐器详情模态框
+            function closeInstrumentModal() {
+                instrumentModal.style.display = 'none';
+            }
+            
+            // 更新弹窗里的收藏按钮状态
+            function updateFavoriteButton(instrumentName) {
+                const favoriteBtn = document.querySelector('.favorite-btn');
+                if (!favoriteBtn) return;
+
+                if (!userManager.isLoggedIn()) {
+                    // 没登录也允许点，点了会提示去登录（比直接禁用更友好）
+                    favoriteBtn.innerHTML = '<i class="far fa-heart"></i> 登录后收藏';
+                    favoriteBtn.classList.remove('favorited');
+                } else if (userManager.isFavorite('instrument', instrumentName)) {
+                    favoriteBtn.innerHTML = '<i class="fas fa-heart"></i> 已收藏';
+                    favoriteBtn.classList.add('favorited');
+                } else {
+                    favoriteBtn.innerHTML = '<i class="far fa-heart"></i> 收藏';
+                    favoriteBtn.classList.remove('favorited');
+                }
+
+                favoriteBtn.disabled = false;
+                favoriteBtn.onclick = function() {
+                    toggleInstrumentFavorite(instrumentName);
+                };
+            }
+
+            // 切换收藏：真正写进 MySQL 的 favorites 表
+            function toggleInstrumentFavorite(instrumentName) {
+                if (!userManager.isLoggedIn()) {
+                    alert('请先到「用户中心」登录，登录后才能收藏');
+                    return;
+                }
+
+                const instrumentData = instrumentsData.instruments[instrumentName];
+                const payload = {
+                    name: instrumentName,
+                    tone: instrumentData ? instrumentData.tone : '',
+                    category: instrumentData ? instrumentData.category : '',
+                    chineseName: instrumentData ? instrumentData.info.chineseName : instrumentName
+                };
+
+                let added;
+                if (userManager.isFavorite('instrument', instrumentName)) {
+                    userManager.removeFavorite('instrument', instrumentName);
+                    added = false;
+                } else {
+                    userManager.addFavorite('instrument', instrumentName, payload);
+                    added = true;
+                }
+
+                updateFavoriteButton(instrumentName);
+                syncGridHearts();
+                showToast(added ? '已收藏，可在「用户中心 → 我的收藏」查看' : '已取消收藏');
+            }
+
+            // 同步所有卡片右上角的爱心状态
+            function syncGridHearts() {
+                document.querySelectorAll('.grid-fav').forEach(btn => {
+                    const name = btn.getAttribute('data-name');
+                    const active = userManager.isLoggedIn() && userManager.isFavorite('instrument', name);
+                    btn.classList.toggle('active', active);
+                    btn.innerHTML = active ? '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>';
+                });
+            }
+
+            // 轻量提示条（比 alert 不打断操作）
+            let toastTimer = null;
+            function showToast(text) {
+                let el = document.getElementById('inst-toast');
+                if (!el) {
+                    el = document.createElement('div');
+                    el.id = 'inst-toast';
+                    el.style.cssText = 'position:fixed;left:50%;bottom:60px;transform:translateX(-50%);'
+                        + 'background:rgba(51,51,51,.92);color:#fff;padding:10px 18px;border-radius:20px;'
+                        + 'font-size:14px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;';
+                    document.body.appendChild(el);
+                }
+                el.textContent = text;
+                el.style.opacity = '1';
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+            }
+            
+            // 下载乐器演示视频
+            function downloadInstrumentDemo(instrumentName) {
+                const instrumentData = instrumentsData.instruments[instrumentName];
+                
+                if (!instrumentData.demoVideo) {
+                    alert('该乐器暂无演示视频');
+                    return;
+                }
+                
+                const downloadBtn = document.querySelector('.download-btn');
+                
+                // 模拟下载过程
+                downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 下载中...';
+                downloadBtn.disabled = true;
+                
+                setTimeout(() => {
+                    // 创建下载链接
+                    const link = document.createElement('a');
+                    link.href = instrumentData.demoVideo;
+                    link.download = `${instrumentName}_演示视频.mp4`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // 恢复按钮状态
+                    downloadBtn.innerHTML = '<i class="fas fa-download"></i> 下载视频';
+                    downloadBtn.disabled = false;
+                    
+                    // 已登录就把这次下载记进数据库
+                    if (userManager.isLoggedIn()) {
+                        userManager.addDownload('instrument', instrumentName, {
+                            name: instrumentName,
+                            fileName: `${instrumentName}_演示视频.mp4`
+                        });
+                        showToast('下载完成，已记入「下载记录」');
+                    } else {
+                        showToast('下载完成（登录后才会记录下载历史）');
+                    }
+                }, 1500);
+            }
+            
+            // 初始化页面
+            initInstrumentsPage();
+
+            // 等"当前是否已登录"从服务器返回后，再把卡片上的爱心状态刷新一遍
+            if (typeof userManager !== 'undefined' && userManager.ready) {
+                userManager.ready.then(syncGridHearts).catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>

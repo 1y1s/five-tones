@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模拟授权登录</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: #f2f3f5;
+    }
+    .card {
+        width: 360px; background: #fff; border-radius: 14px;
+        box-shadow: 0 10px 40px rgba(0,0,0,.12);
+        overflow: hidden;
+    }
+    .top { padding: 26px 26px 18px; text-align: center; color: #fff; }
+    .top.qq { background: linear-gradient(135deg, #12b7f5, #0a8fd6); }
+    .top.wechat { background: linear-gradient(135deg, #07c160, #059a4c); }
+    .top i { font-size: 38px; }
+    .top h2 { margin: 10px 0 4px; font-size: 19px; font-weight: 600; }
+    .top p { margin: 0; font-size: 12px; opacity: .85; }
+    .body { padding: 22px 26px 26px; }
+    .app-name { text-align: center; font-size: 14px; color: #333; margin-bottom: 4px; }
+    .app-name strong { color: #1a6fb5; }
+    .tip {
+        background: #fff8e6; border: 1px solid #ffe1a8; color: #8a6d3b;
+        font-size: 12px; line-height: 1.7; border-radius: 8px;
+        padding: 10px 12px; margin: 14px 0 18px;
+    }
+    label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; }
+    input {
+        width: 100%; height: 40px; padding: 0 12px; font-size: 14px;
+        border: 1px solid #dcdfe6; border-radius: 8px; outline: none;
+    }
+    input:focus { border-color: #12b7f5; }
+    .scope { margin: 16px 0 20px; font-size: 12px; color: #888; line-height: 1.8; }
+    .scope i { color: #07c160; margin-right: 6px; }
+    .actions { display: flex; gap: 10px; }
+    button {
+        flex: 1; height: 42px; border: none; border-radius: 8px;
+        font-size: 14px; cursor: pointer; transition: .2s;
+    }
+    .btn-cancel { background: #f2f3f5; color: #666; }
+    .btn-cancel:hover { background: #e6e8eb; }
+    .btn-ok { color: #fff; }
+    .btn-ok.qq { background: #12b7f5; }
+    .btn-ok.qq:hover { background: #0fa5dd; }
+    .btn-ok.wechat { background: #07c160; }
+    .btn-ok.wechat:hover { background: #06ad56; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .foot { text-align: center; font-size: 11px; color: #bbb; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="top qq" id="top">
+        <i id="brand-icon">🐧</i>
+        <h2 id="brand-title">QQ 授权登录</h2>
+        <p id="brand-sub">本地演示页面（真实环境为 graph.qq.com）</p>
+    </div>
+    <div class="body">
+        <div class="app-name">授权 <strong>五音通五脏</strong> 访问你的账号</div>
+
+        <div class="tip">
+            这个页面是为了在本地完整跑通「授权码」流程而做的<b>模拟授权页</b>。<br>
+            真实的 QQ / 微信 登录需要先在开放平台注册应用拿到 AppID，<br>
+            并且有一个已备案的回调域名，作业环境不具备这两个条件。
+        </div>
+
+        <label for="nickname">你在这平台的昵称</label>
+        <input id="nickname" type="text" maxlength="20" placeholder="例如：小明">
+
+        <div class="scope">
+            <div><i>✓</i>获取你的昵称与头像</div>
+            <div><i>✓</i>在你的账号下创建本站账号（用于保存收藏与历史）</div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-cancel" id="btn-cancel">取消</button>
+            <button class="btn-ok qq" id="btn-ok">同意并登录</button>
+        </div>
+
+        <div class="foot">同一昵称反复登录会进入同一个账号，方便验证数据持久化</div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const params = new URLSearchParams(location.search);
+    const provider = (params.get('provider') || 'qq').toLowerCase();
+    const isWechat = provider === 'wechat';
+
+    // 按平台切换样式和文案
+    if (isWechat) {
+        document.getElementById('top').className = 'top wechat';
+        document.getElementById('brand-icon').textContent = '💬';
+        document.getElementById('brand-title').textContent = '微信授权登录';
+        document.getElementById('brand-sub').textContent = '本地演示页面（真实环境为 open.weixin.qq.com）';
+        document.getElementById('btn-ok').className = 'btn-ok wechat';
+    }
+
+    const nicknameInput = document.getElementById('nickname');
+    const okBtn = document.getElementById('btn-ok');
+    const cancelBtn = document.getElementById('btn-cancel');
+
+    // 给个随机默认昵称，免得每次都要打字
+    nicknameInput.value = (isWechat ? '微信用户' : 'QQ用户') + Math.floor(1000 + Math.random() * 9000);
+
+    cancelBtn.addEventListener('click', function () {
+        // 回到用户中心，带上取消标记
+        location.href = '../user.html?oauth_cancel=1';
+    });
+
+    okBtn.addEventListener('click', async function () {
+        const nickname = nicknameInput.value.trim();
+        if (!nickname) {
+            alert('请先填写昵称');
+            return;
+        }
+
+        okBtn.disabled = true;
+        okBtn.textContent = '授权中...';
+
+        try {
+            const res = await fetch('/api/auth/oauth/mock/authorize', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ provider: provider, nickname: nickname }),
+            });
+            const data = await res.json();
+
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || '授权失败');
+            }
+
+            // 真实环境：第三方平台会 302 跳回你的回调地址并带上 code
+            // 这里我们用同样的方式跳回 user.html
+            location.href = '../user.html?oauth_provider=' + encodeURIComponent(provider) +
+                            '&oauth_code=' + encodeURIComponent(data.code);
+        } catch (err) {
+            alert('授权失败：' + err.message);
+            okBtn.disabled = false;
+            okBtn.textContent = '同意并登录';
+        }
+    });
+})();
+</script>
+</body>
+</html>
