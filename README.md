@@ -3,8 +3,7 @@
 > 用「宫商角徵羽」五音对应五脏作为认知入口，把中国传统音律、乐器与曲目做成一个可交互的科普站点。
 > 前端原生 HTML/CSS/JS + Node.js/Express + MySQL 全栈实现，含完整用户系统与数据持久化。
 
-<!-- 换成你自己的部署地址后再删掉这段注释 -->
-**在线演示**：https://your-demo-url.com ｜ **演示视频**：https://www.bilibili.com/video/xxxxx
+**在线作品集**：https://1y1s.github.io/five-tones/ ｜ **源码**：https://github.com/1y1s/five-tones
 
 ![首页](作品集/screenshots/01-home.png)
 
@@ -75,10 +74,7 @@
    ▼
 Express 应用 (server/server.js)
    ├── routes/auth.js      注册 / 登录（4 种方式）/ 会话 / 注销账号
-   ├── routes/favorites.js 收藏
-   ├── routes/history.js   浏览历史
-   ├── routes/downloads.js 下载记录
-   ├── routes/settings.js  主题等偏好
+   ├── routes/user.js      收藏 / 浏览历史 / 下载记录 / 设置偏好
    ├── routes/feedback.js  反馈
    ├── middleware/auth.js  requireLogin 鉴权
    └── db-session-store.js 自研 SessionStore（会话写入 MySQL）
