@@ -18,6 +18,8 @@ if (-not (Test-Path $dst)) {
 Write-Host "[1/4] 复制页面..."
 Copy-Item (Join-Path $src "index.html")  (Join-Path $dst "index.html")  -Force
 Copy-Item (Join-Path $src "resume.html") (Join-Path $dst "resume.html") -Force
+$pdf = Join-Path $src "吕欣雨-简历.pdf"
+if (Test-Path $pdf) { Copy-Item $pdf (Join-Path $dst "吕欣雨-简历.pdf") -Force }
 $shotSrc = Join-Path $src "screenshots"
 $shotDst = Join-Path $dst "screenshots"
 if (Test-Path $shotSrc) {
