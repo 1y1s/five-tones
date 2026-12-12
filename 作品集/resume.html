@@ -36,7 +36,10 @@
     }
 
     /* ---------- 抬头 ---------- */
-    .head { border-bottom: 2px solid #1f1a16; padding-bottom: 9px; }
+    .head { position: relative; border-bottom: 2px solid #1f1a16; padding-bottom: 9px; padding-right: 26mm; }
+
+    /* 抬头右上角二维码：扫码即可用手机看在线作品集 */
+    .qr { position: absolute; right: 0; top: 1px; width: 19mm; height: 19mm; display: block; }
 
     .head-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 
@@ -76,6 +79,8 @@
     }
 
     .row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+
+    .intro { margin-top: 3px; text-align: justify; color: #2b2521; }
 
     .row .left { font-weight: 600; }
 
@@ -152,6 +157,7 @@
 
     <!-- ==================== 抬头 ==================== -->
     <div class="head">
+        <img class="qr" alt="扫码用手机查看在线作品集" src="data:image/png;base64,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">
         <div class="head-top">
             <div class="name">吕欣雨</div>
             <div class="target">求职意向：教育产品 / 教研 / 数字资源制作</div>
@@ -165,6 +171,12 @@
         </div>
     </div>
 
+    <!-- ==================== 个人简介 ==================== -->
+    <div class="sec">
+        <div class="sec-title">个人简介</div>
+        <p class="intro">教育技术学应届生，关心的问题是「知识怎么被讲清楚」：能把一个学习主题拆成可下钻的层级，再落成能点开、能互动的页面。首个独立项目从课程作业迭代为 Node + MySQL 全栈站点，包含用户系统、数据持久化与主题切换；过程中习惯把每一步记进文档，方便后来的使用者接手。</p>
+    </div>
+
     <!-- ==================== 教育背景 ==================== -->
     <div class="sec">
         <div class="sec-title">教育背景</div>
@@ -174,8 +186,6 @@
         </div>
         <ul>
             <li>核心课程：教学系统设计、多媒体技术与应用、教育传播学、信息技术课程与教学、学习科学与技术</li>
-            <!-- TODO: 有 GPA / 排名 / 奖学金就补在这里，没有就删掉这行 -->
-            <li>学业表现：（GPA 3.x / 专业前 x%，获 x 等奖学金）</li>
         </ul>
     </div>
 
@@ -197,20 +207,6 @@
                 <li>主导 4 轮迭代（纯前端 → 全栈 → 交互修复 → 设置模块重做），修复登录态竞态、主题闪屏等 10+ 处缺陷</li>
             </ul>
         </div>
-
-        <!-- TODO: 第二个项目 / 毕设 / 课程大作业，照上面格式复制一份；只有一段就删掉 -->
-        <div class="proj">
-            <div class="row">
-                <div class="left">（项目名称）</div>
-                <div class="right">（时间）</div>
-            </div>
-            <div class="proj-sub">技术栈 / 角色</div>
-            <ul>
-                <li>一句话说明背景与目标（解决什么问题）</li>
-                <li>你具体做了什么（动词开头，写方法不写形容词）</li>
-                <li>结果与量化（多少人用 / 多少条数据 / 效率提升多少）</li>
-            </ul>
-        </div>
     </div>
 
     <!-- ==================== 专业技能 ==================== -->
@@ -224,17 +220,6 @@
             <div class="skill-line"><span class="k">工具</span><span>Git / GitHub、VS Code、MySQL 客户端、Office 与飞书文档、基础视频剪辑</span></div>
             <div class="skill-line"><span class="k">语言</span><span>英语 CET-4（可读写技术文档）</span></div>
         </div>
-    </div>
-
-    <!-- ==================== 校园与实践 ==================== -->
-    <div class="sec">
-        <div class="sec-title">校园与实践</div>
-        <ul>
-            <!-- TODO: 按真实经历替换；没有的部分整行删除，不要留空 -->
-            <li><b>（组织 / 岗位）</b>　2024.09 — 2025.06　负责（具体事务），服务（人数）名同学，产出（成果）</li>
-            <li><b>（实习 / 支教 / 教学实践）</b>　（时间）　（承担的教学或教研工作），（可量化结果）</li>
-            <li><b>（竞赛 / 项目）</b>　（时间）　（作品或研究内容），获（奖项）</li>
-        </ul>
     </div>
 
     <!-- ==================== 自我评价 ==================== -->
