@@ -970,6 +970,12 @@
                                 <i class="fas fa-user-plus"></i> 注册
                             </button>
                         </div>
+
+                        <!-- 在线演示提示：静态版的数据存在本机浏览器，见 local-api.js -->
+                        <p style="margin:10px 0 0;font-size:12.5px;line-height:1.7;color:#8a7f70;">
+                            演示账号：<strong>demo@five-tones.cn</strong> / <strong>123456</strong><br>
+                            也可以点「注册」新建，或切到「手机验证码」——验证码会直接显示在页面上。
+                        </p>
                     </div>
 
                     <!-- 方式二：手机号 + 验证码 -->
@@ -1033,6 +1039,8 @@
         </div>
     </footer>
 
+    <!-- 本地接口层：让纯静态托管（GitHub Pages）也能登录 / 收藏，详见文件头注释 -->
+    <script src="local-api.js"></script>
     <script src="user-data.js"></script>
     <script src="user.js"></script>
 </body>
