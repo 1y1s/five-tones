@@ -170,6 +170,15 @@ PDF 想改内容：
    （只改这一行，引号内粘地址），然后跑 update-portfolio.ps1 发布
    安全设置里的「签名校验」保持关闭，否则要另外算签名
 
+【当前状态：已配置并上线，2026-12-19】
+- local-api.js 顶部已填入你给的 Webhook，已发布到 /site/
+- 自检记录：飞书接口返回 code:0；线上页面真实提交后控制台出现
+  「[反馈推送] 已发送到飞书群」—— 网页 → 飞书群 整条链路已验证通过
+- 这条地址对应"你建机器人的那个群"；我另建的群「五音通五脏 · 用户反馈」
+  用不上可以直接删掉，不影响功能
+- 想换群：在新群再加一个自定义机器人，替换这一行地址即可
+  （临时试用：控制台 fiveTonesLocal.setFeedbackWebhook('新地址')）
+
 不想改文件、只想临时试：
 - 打开网站按 F12 → Console，执行
   fiveTonesLocal.setFeedbackWebhook('https://open.feishu.cn/open-apis/bot/v2/hook/xxx')
