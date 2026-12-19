@@ -1,0 +1,356 @@
+/**
+ * theme-dark.css —— 夜间模式配色
+ *
+ * 为什么不用改 main.css：
+ *   main.css 里有 26 处写死的 background-color: white / #f9f9f9 之类。
+ *   与其到处改（改漏一处就是一个白色补丁），不如在"夜间模式"下用
+ *   更高优先级的选择器统一覆盖：所有规则都以 html[data-theme="dark"] 开头，
+ *   优先级天然比 main.css 里的普通类选择器高。
+ *
+ * 配色思路（参考常见 App 的深色模式）：
+ *   背景     #17140f  深棕黑（呼应原本的米色+棕色，不用纯黑）
+ *   卡片     #241f19
+ *   更浅一层 #2e2720
+ *   主文字   #e8e2d9
+ *   次文字   #a49c92
+ *   主色     提亮到 #c98a5c（深底上 #8b4513 会看不清）
+ */
+
+html[data-theme="dark"] {
+    --primary-color: #c98a5c;
+    --secondary-color: #2a2521;
+    --text-dark: #e8e2d9;
+    --text-light: #a49c92;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+
+    /* 让浏览器自带的控件（滚动条、输入框光标、日期选择器）也跟着变深 */
+    color-scheme: dark;
+}
+
+/* ==================== 1. 基础 ==================== */
+
+html[data-theme="dark"] body {
+    background-color: #17140f;
+    background-image: linear-gradient(to bottom, #17140f 0%, #0f0d0a 100%);
+    color: var(--text-dark);
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5 {
+    color: #f2ece3;
+}
+
+html[data-theme="dark"] p,
+html[data-theme="dark"] li,
+html[data-theme="dark"] span,
+html[data-theme="dark"] small,
+html[data-theme="dark"] label,
+html[data-theme="dark"] div {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] small,
+html[data-theme="dark"] .item-info small,
+html[data-theme="dark"] .video-hint {
+    color: var(--text-light);
+}
+
+/* ==================== 2. 顶栏 / 页脚 ==================== */
+
+html[data-theme="dark"] header {
+    background-color: #3a2a1c;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] nav a,
+html[data-theme="dark"] .logo {
+    color: #f4ede4;
+}
+
+html[data-theme="dark"] nav a:hover,
+html[data-theme="dark"] nav a.active {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] footer {
+    background-color: #241a12;
+    color: #cfc5b9;
+}
+
+html[data-theme="dark"] footer p,
+html[data-theme="dark"] .copyright p {
+    color: #b7ada1;
+}
+
+/* ==================== 3. 白色卡片一律变深 ==================== */
+
+html[data-theme="dark"] .page-title,
+html[data-theme="dark"] .interactive-image,
+html[data-theme="dark"] .tone-column,
+html[data-theme="dark"] .song-detail-page,
+html[data-theme="dark"] .info-item,
+html[data-theme="dark"] .instrument-card,
+html[data-theme="dark"] .user-profile,
+html[data-theme="dark"] .tab-content,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .contact-dropdown-content,
+html[data-theme="dark"] .wellness-content,
+html[data-theme="dark"] .related-instruments,
+html[data-theme="dark"] .settings-form,
+html[data-theme="dark"] .song-info,
+html[data-theme="dark"] .song-intro,
+html[data-theme="dark"] .instrument-item,
+html[data-theme="dark"] .item-icon,
+html[data-theme="dark"] .category-btn,
+html[data-theme="dark"] .login-divider span {
+    background-color: #241f19;
+    color: var(--text-dark);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 首页五音卡片里的浅色块、曲目列表 */
+html[data-theme="dark"] .song-list li,
+html[data-theme="dark"] .song-item,
+html[data-theme="dark"] .split-col,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .contact-email,
+html[data-theme="dark"] .contact-dropdown-content .contact-email {
+    background-color: #2e2720;
+    color: var(--text-dark);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 用户中心的条目（原来的白卡片） */
+html[data-theme="dark"] .split-col .song-item,
+html[data-theme="dark"] .split-col .instrument-item {
+    background-color: #2e2720 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* ==================== 4. 乐器大全页 ==================== */
+/* 注意：这些类的样式写在 instruments.html 自己的 <style> 里（背景是 white），
+   而 <style> 在 theme-dark.css 之后加载，所以必须靠"html[data-theme] 前缀 + !important"
+   才能压过去。 */
+
+html[data-theme="dark"] .category-tabs {
+    background-color: #241f19 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* 未选中的标签用深色；选中的标签要保留原来的彩色底，所以用 :not(.active) 排除掉 */
+html[data-theme="dark"] .category-tab:not(.active) {
+    background-color: #2e2720 !important;
+    color: #e2dad0 !important;
+}
+
+html[data-theme="dark"] .category-tab:not(.active):hover {
+    background-color: #3a322a !important;
+}
+
+/* 选中的标签是彩色底，字要深色才看得清 */
+html[data-theme="dark"] .category-tab.active {
+    color: #1b1712 !important;
+}
+
+html[data-theme="dark"] .instrument-grid-item {
+    background-color: #241f19 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .instrument-grid-name {
+    color: #f0e9df !important;
+}
+
+html[data-theme="dark"] .instrument-grid-tone {
+    background-color: #3a322a !important;
+    color: #ded4c7 !important;
+}
+
+html[data-theme="dark"] .instrument-grid-material {
+    color: #a49c92 !important;
+}
+
+html[data-theme="dark"] .grid-fav {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: #e8837a !important;
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .grid-fav.active {
+    background-color: rgba(192, 57, 43, 0.25) !important;
+    color: #ff9c90 !important;
+}
+
+/* 乐器详情弹窗 */
+html[data-theme="dark"] .instrument-detail,
+html[data-theme="dark"] .instrument-detail-section,
+html[data-theme="dark"] .modal-body {
+    background-color: transparent;
+    color: var(--text-dark);
+}
+
+html[data-theme="dark"] .instrument-basic h3,
+html[data-theme="dark"] .instrument-detail-section h4 {
+    color: #f2ece3;
+}
+
+html[data-theme="dark"] .info-table th,
+html[data-theme="dark"] .info-table thead th {
+    background-color: #332b23 !important;
+    color: #f0e9df !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] .info-table td {
+    background-color: #241f19 !important;
+    color: #e2dad0 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 弹窗里的滚动条 */
+html[data-theme="dark"] .modal-body::-webkit-scrollbar-track {
+    background: #231e18;
+}
+
+html[data-theme="dark"] .modal-body::-webkit-scrollbar-thumb {
+    background: #4a3f34;
+}
+
+html[data-theme="dark"] .modal-body::-webkit-scrollbar-thumb:hover {
+    background: #5d5044;
+}
+
+/* ==================== 5. 用户中心：标签页 / 头像区 ==================== */
+
+html[data-theme="dark"] .user-tabs {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .tab-btn {
+    background-color: #2a231c;
+    color: #d6cec3;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .tab-btn.active {
+    background-color: var(--primary-color);
+    color: #1b1712;
+}
+
+html[data-theme="dark"] .user-avatar,
+html[data-theme="dark"] .avatar {
+    /* 头像用透明底 + 主色图标，避免深色下多出一块"补丁"似的浅色方块 */
+    background-color: transparent !important;
+    color: #c98a5c;
+}
+
+html[data-theme="dark"] .badge {
+    background-color: #3a2f25;
+    color: #e2b78f;
+}
+
+/* ==================== 6. 曲目详情页 ==================== */
+
+html[data-theme="dark"] .back-to-home {
+    background-color: #2e2720 !important;
+    color: #e2dad0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+}
+
+html[data-theme="dark"] .back-to-home:hover {
+    background-color: #3a322a !important;
+    color: #fff !important;
+}
+
+html[data-theme="dark"] .song-tone-tag {
+    color: #1b1712;
+}
+
+/* 收藏按钮：原本是白底棕框，夜间换成深灰底 */
+html[data-theme="dark"] #song-favorite-btn,
+html[data-theme="dark"] .favorite-btn,
+html[data-theme="dark"] .download-btn {
+    background-color: #2e2720 !important;
+    color: #e2dad0 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ==================== 7. 表单控件 ==================== */
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+    background-color: #1d1813;
+    color: #e8e2d9;
+    border: 1px solid #40372e;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #7d7469;
+}
+
+html[data-theme="dark"] select option {
+    background-color: #1d1813;
+    color: #e8e2d9;
+}
+
+/* ==================== 8. 杂项：表格、分隔线、提示 ==================== */
+
+html[data-theme="dark"] hr,
+html[data-theme="dark"] .login-divider:before,
+html[data-theme="dark"] .split-col-title,
+html[data-theme="dark"] .user-tabs {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .login-divider span {
+    color: var(--text-light);
+}
+
+html[data-theme="dark"] .info-item h3,
+html[data-theme="dark"] .tone-card h3,
+html[data-theme="dark"] .section-title {
+    color: #f0e9df;
+}
+
+/* 提示条（比如"演示模式"） */
+html[data-theme="dark"] .code-tip,
+html[data-theme="dark"] .pane-hint {
+    color: #b3a89b;
+}
+
+/* 按钮在深色下也别太暗 */
+html[data-theme="dark"] .action-btn,
+html[data-theme="dark"] .cancel-btn {
+    background-color: #3a2f25;
+    color: #e6ded4;
+}
+
+html[data-theme="dark"] .action-link {
+    color: #d9a072;
+}
+
+/* 空状态图标 */
+html[data-theme="dark"] .empty-state i {
+    color: #6b6055;
+}
+
+/* 滚动条（Chrome / Edge） */
+html[data-theme="dark"]::-webkit-scrollbar {
+    width: 12px;
+    background: #17140f;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb {
+    background: #453a2f;
+    border-radius: 6px;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb:hover {
+    background: #574a3c;
+}

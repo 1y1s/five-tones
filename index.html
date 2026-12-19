@@ -234,6 +234,17 @@
     .project-links a:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
     .project-links a.primary:hover { background: var(--accent); color: #fff; }
 
+    .demo-note {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-left: 2px solid var(--accent);
+        background: rgba(0,0,0,.025);
+        font-size: .82rem;
+        line-height: 1.8;
+        color: var(--ink-soft);
+    }
+    .demo-note code { font-family: ui-monospace, Consolas, monospace; font-size: .95em; }
+
     .gallery {
         margin-top: 44px;
         display: grid;
@@ -400,9 +411,17 @@
                     <span>信息架构</span>
                 </div>
                 <div class="project-links">
-                    <a class="primary" href="https://github.com/1y1s/five-tones" target="_blank" rel="noopener">源码仓库 →</a>
+                    <a class="primary" href="site/" target="_blank" rel="noopener">在线体验 →</a>
+                    <a href="https://github.com/1y1s/five-tones" target="_blank" rel="noopener">源码仓库</a>
                     <a href="https://github.com/1y1s/five-tones#本地运行" target="_blank" rel="noopener">运行说明</a>
                 </div>
+
+                <p class="demo-note">
+                    在线版是免安装的演示：账号、收藏、浏览历史存在浏览器本地，换设备不互通；
+                    完整版是 Node + MySQL（见「运行说明」）。<br>
+                    体验账号 <code>demo@five-tones.cn</code> / <code>123456</code>，
+                    或切到「手机验证码」——验证码会直接显示在页面上。
+                </p>
             </div>
         </div>
 
