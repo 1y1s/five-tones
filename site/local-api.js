@@ -50,6 +50,15 @@
     const DEMO_EMAIL = 'demo@five-tones.cn';
     const DEMO_PASSWORD = '123456';
 
+    /* ---- 反馈实时推送：飞书群机器人 Webhook ----
+     * 填上群机器人的 Webhook 地址后，任何人提交反馈时，除了存进浏览器本地，
+     * 还会立刻往飞书群发一条消息 —— 站长在手机上就能看到，不用等对方截图。
+     * 留空 = 只存本地（保持原来的纯演示行为）。
+     * 临时更换：控制台执行 fiveTonesLocal.setFeedbackWebhook('https://...')
+     */
+    const FEEDBACK_WEBHOOK_URL = 'https://open.feishu.cn/open-apis/bot/v2/hook/6496cb1f-7419-4457-bcae-208ac0035da4';
+    const FEEDBACK_WEBHOOK_KEY = 'fiveTonesFeedbackWebhook';   // 本地覆盖用
+
     const DEFAULT_SETTINGS = {
         theme: 'light',
         autoPlay: false,
@@ -540,7 +549,55 @@
         };
         db.feedback.unshift(record);
         saveDB();
+        pushFeedbackToFeishu(record);
         return { status: 201, payload: { success: true, id: record.id, message: '感谢反馈！' } };
+    }
+
+    /* ---------- 把一条反馈推到飞书群 ---------- */
+
+    function feedbackWebhookUrl() {
+        try {
+            const saved = localStorage.getItem(FEEDBACK_WEBHOOK_KEY);
+            if (saved !== null) return saved.trim();
+        } catch (e) { /* 隐私模式下读不到，退回默认值 */ }
+        return FEEDBACK_WEBHOOK_URL;
+    }
+
+    function buildFeedbackText(record) {
+        const time = new Date(record.createdAt).toLocaleString('zh-CN', { hour12: false });
+        const lines = [
+            '📮 网站收到一条新反馈',
+            '类型：' + (record.type || '其他') + '　评分：' + (record.rating || '未评分'),
+            '姓名：' + (record.name || '匿名用户'),
+        ];
+        if (record.email) lines.push('邮箱：' + record.email);
+        lines.push('时间：' + time);
+        lines.push('────────────');
+        lines.push(record.content);
+        return lines.join('\n');
+    }
+
+    function pushFeedbackToFeishu(record) {
+        const url = feedbackWebhookUrl();
+        if (!url) return;   // 没配 Webhook 就当纯本地演示
+
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ msg_type: 'text', content: { text: buildFeedbackText(record) } }),
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (json) {
+                if (json && (json.code === 0 || json.StatusCode === 0)) {
+                    console.info('[反馈推送] 已发送到飞书群');
+                } else {
+                    console.warn('[反馈推送] 飞书返回异常：', json);
+                }
+            })
+            .catch(function (err) {
+                // 推送失败不影响用户看到"提交成功"，只是群里收不到，本地仍然留着
+                console.warn('[反馈推送] 发送失败（网络或被拦截）：', err);
+            });
     }
 
     function handleFeedbackList() {
@@ -637,6 +694,23 @@
         },
         dump() {
             return JSON.parse(JSON.stringify(db));
+        },
+        // 设置 / 清空反馈推送的 Webhook（控制台用，改完立即生效）
+        setFeedbackWebhook(url) {
+            localStorage.setItem(FEEDBACK_WEBHOOK_KEY, url || '');
+            console.log('[反馈推送] Webhook 已设为：' + (url || '(空，只存本地)'));
+        },
+        // 立刻往群里发一条测试消息，验证链路通不通
+        testFeedbackWebhook() {
+            pushFeedbackToFeishu({
+                name: '测试消息',
+                email: '',
+                type: '系统自检',
+                rating: '未评分',
+                content: '这是一条测试反馈，收到就说明推送链路通了。',
+                createdAt: new Date().toISOString(),
+            });
+            return '已发起测试推送，请看飞书群（失败信息在控制台）';
         },
     };
 
