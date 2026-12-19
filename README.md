@@ -3,7 +3,12 @@
 > 用「宫商角徵羽」五音对应五脏作为认知入口，把中国传统音律、乐器与曲目做成一个可交互的科普站点。
 > 前端原生 HTML/CSS/JS + Node.js/Express + MySQL 全栈实现，含完整用户系统与数据持久化。
 
+**在线体验**：https://1y1s.github.io/five-tones/site/ （免安装，手机点开即可登录、收藏、看视频）
 **在线作品集**：https://1y1s.github.io/five-tones/ ｜ **源码**：https://github.com/1y1s/five-tones
+
+> 在线体验版是「同一套前端 + 浏览器本地存储」的演示形态（`网站/local-api.js` 把 `/api/*` 接到 localStorage），
+> 好处是不用装 Node/MySQL、任何设备点链接就能交互；完整的服务端实现仍在 `网站/server/`，本地双击 `启动网站.bat` 即可运行。
+> 演示账号 `demo@five-tones.cn` / `123456`，或切「手机验证码」（验证码直接显示在页面上）。
 
 ![首页](作品集/screenshots/01-home.png)
 
@@ -161,6 +166,7 @@ Windows 下也可以直接双击根目录的 `启动MySQL.bat` + `启动网站.b
 │   ├── instruments-data.js   50 件乐器的结构化数据
 │   ├── data.js               曲目数据
 │   ├── user-data.js          用户相关 API 封装
+│   ├── local-api.js          本地接口层（静态托管时用 localStorage 顶替后端，详见文件头）
 │   ├── theme.js / theme-dark.css  主题切换与夜间配色
 │   ├── main.css / main.js    公共样式与交互
 │   └── server/
@@ -180,6 +186,7 @@ Windows 下也可以直接双击根目录的 `启动MySQL.bat` + `启动网站.b
 - [ ] 手机验证码目前为演示模式（不接短信服务商），上线前需替换为真实通道
 - [ ] QQ / 微信登录为本地模拟授权，接入开放平台需备案域名
 - [ ] 乐器实拍图仅「埙」一件，其余为程序生成的占位图
+- [ ] **在线演示版**（GitHub Pages）的数据存在浏览器 localStorage，换设备不互通；要做到真正的多端同步，需按 `render.yaml` 部署 Node + 云数据库，并去掉页面里的 `local-api.js`
 - [ ] 计划增加曲目检索与「按五音随机推荐」
 - [ ] 计划补充移动端手势操作与音频波形可视化
 

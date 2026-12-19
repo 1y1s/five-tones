@@ -27,6 +27,18 @@ if (Test-Path $shotSrc) {
     Copy-Item (Join-Path $shotSrc "*") $shotDst -Force -Recurse
 }
 
+# 可交互演示站：把「网站」整个同步到发布目录的 site/ 子目录
+# 注意排除 server/（后端代码不在静态站里）和 .vscode/（编辑器配置）
+Write-Host "    同步演示站 site/ ..."
+$siteSrc = Join-Path $root "网站"
+$siteDst = Join-Path $dst "site"
+if (Test-Path $siteSrc) {
+    robocopy $siteSrc $siteDst /E /XD "server" ".vscode" /XF *.log /NFL /NDL /NJH /NJS | Out-Null
+    # robocopy 的退出码 0-7 都算成功，8 以上才是出错
+    if ($LASTEXITCODE -ge 8) { Write-Host "    演示站复制失败（robocopy $LASTEXITCODE）" -ForegroundColor Red }
+    $global:LASTEXITCODE = 0
+}
+
 Write-Host "[2/4] 检查改动..."
 & $git -C $dst add -A
 & $git -C $dst diff --cached --quiet

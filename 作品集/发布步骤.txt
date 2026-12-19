@@ -8,6 +8,8 @@
 代码仓库（公开）    https://github.com/1y1s/five-tones
 在线作品集（GitHub Pages，可直接发给 HR）
                     https://1y1s.github.io/five-tones/
+在线体验（可交互演示站，手机点开就能登录/收藏/看视频）
+                    https://1y1s.github.io/five-tones/site/
 在线简历（网页版，手机上也能看）
                     https://1y1s.github.io/five-tones/resume.html
 本地 PDF 简历       作品集\吕欣雨-简历.pdf
@@ -68,15 +70,37 @@ PDF 想改内容：
   或者改 resume.html 用浏览器 Ctrl+P 导出。
 
 
-五、想把网站本身（带登录、收藏、数据库）也放上线（可选）
+五、网站本身是怎么上线的（已做好，可交互）
 ------------------------------------------------------------------
-GitHub Pages 只能放静态文件，你的站点要跑 Node + MySQL，得另找地方：
-1. 云数据库：Aiven 或 TiDB Cloud 建一个 MySQL，依次导入
-      server/sql/init.sql、upgrade_v2.sql、upgrade_v3.sql
+你原来的站点要 Node + MySQL，装起来两三个 G，HR 不可能为了看一份作业
+去装数据库。所以上线版做了个"减配"：
+
+  网站\local-api.js —— 本地接口层
+  它把页面里所有 /api/ 请求接住，用浏览器自己的 localStorage 当数据库。
+  于是登录、注册、收藏、浏览历史、下载记录、主题同步全都还能用，
+  但对访问者来说就只是"点开一个网址"。
+
+  访问地址： https://1y1s.github.io/five-tones/site/
+  体验账号： demo@five-tones.cn / 123456
+             （也可以点「注册」新建，或切到「手机验证码」——验证码会直接显示）
+
+边界（作品集页上已经写明，别对 HR 夸大）：
+  · 数据存在访问者自己的浏览器里，换手机/换浏览器就是另一份，不互通
+  · 密码只是简单散列，没有真正的服务端，别用真实密码
+  · 真实后端仍然在仓库 server\ 里，双击 启动网站.bat 就能在本机跑完整版
+  · 页面代码没改：它照旧请求 /api/*，所以本机连真后端时那套逻辑一模一样
+    （local-api.js 检测到 localhost:3000 会自动让路，不会顶掉真数据库）
+
+改了网站内容要重新发布：双击 更新作品集网页.bat
+（它现在会把 网站\ 整个同步到发布目录的 site\ 子目录，再一起推上去）
+
+如果以后想要"真的多设备同步"，再走这条（仍然可选）：
+1. 云数据库 Aiven / TiDB Cloud 建 MySQL，依次导入
+   server/sql/init.sql、upgrade_v2.sql、upgrade_v3.sql
 2. Render → New → Blueprint → 选 five-tones 仓库（根目录 render.yaml 会自动识别）
 3. 在 Render 填环境变量：DB_HOST / DB_USER / DB_PASSWORD / DB_NAME / SESSION_SECRET
-4. 部署完拿到 https://xxx.onrender.com，把它填进 index.html 的按钮和 README
-（render.yaml 已经把 rootDir 设成「网站」，startCommand 是 node server/server.js）
+4. 拿到 https://xxx.onrender.com 后，把页面里 local-api.js 那一行删掉，
+   再把作品集页的「在线体验」换成新地址（或两个都留，一个演示一个真后端）
 
 
 六、纸质简历加二维码（可选，5 分钟）
@@ -88,6 +112,7 @@ GitHub Pages 只能放静态文件，你的站点要跑 Node + MySQL，得另找
 七、投递前自检
 ------------------------------------------------------------------
 □ 手机打开作品集页，排版没有错位
+□ 手机点开 /site/ 能登录（演示账号或验证码）、能收藏、视频能播
 □ 点每个链接都能打开：GitHub、邮箱、简历
 □ 仓库里看不到 .env、数据库备份、node_modules
 □ README 顶部截图能显示
