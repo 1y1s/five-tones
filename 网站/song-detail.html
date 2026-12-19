@@ -118,14 +118,6 @@
                     <!-- 动态加载养生信息 -->
                 </div>
             </div>
-            
-            <!-- 相关乐器推荐 -->
-            <div class="related-instruments">
-                <h2><i class="fas fa-guitar"></i> 相关传统乐器</h2>
-                <div class="instruments-list" id="related-instruments">
-                    <!-- 动态加载相关乐器 -->
-                </div>
-            </div>
         </div>
     </div>
 
@@ -343,15 +335,6 @@
             }
         };
         
-        // 相关乐器数据
-        const relatedInstruments = {
-            "宫": ["埙", "笙", "竽", "陶笛", "大鼓", "缶", "葫芦笙", "土鼓", "云锣", "低音编磬"],
-            "商": ["编钟", "铜钹", "锣", "高音古筝", "高音唢呐", "钟", "高音磬", "三角铁", "板胡", "金属口弦"],
-            "角": ["竹笛", "箫", "篪", "排箫", "木笛", "中高音二胡", "柳琴", "木琴", "筚篥", "木叶"],
-            "徵": ["琵琶", "古琴", "三弦", "月琴", "扬琴", "火不思", "热瓦普", "艾捷克", "高胡", "板鼓"],
-            "羽": ["古筝", "阮", "箜篌", "瑟", "坝", "葫芦丝", "巴乌", "洞箫", "坠胡", "马头琴"]
-        };
-        
         // 加载曲目详情
         document.addEventListener('DOMContentLoaded', function() {
             const songName = getUrlParameter('name');
@@ -383,9 +366,6 @@
                 
                 // 更新五音养生信息
                 displayWellnessInfo(songData[songName].tone);
-                
-                // 更新相关乐器
-                displayRelatedInstruments(songData[songName].tone);
                 
                 // 更新收藏按钮状态
                 updateSongFavoriteButton(songName);
@@ -427,7 +407,6 @@
                 document.querySelector('.song-video').style.display = 'none';
                 document.querySelector('.song-actions').style.display = 'none';
                 document.querySelector('.wellness-info').style.display = 'none';
-                document.querySelector('.related-instruments').style.display = 'none';
             }
             
             // 为导航栏添加激活状态
@@ -481,35 +460,6 @@
                     </div>
                 </div>
             `;
-        }
-        
-        // 显示相关乐器
-        function displayRelatedInstruments(tone) {
-            const instrumentsList = document.getElementById('related-instruments');
-            const instruments = relatedInstruments[tone] || [];
-            
-            if (instruments.length === 0) return;
-            
-            instrumentsList.innerHTML = '';
-            
-            // 只显示前6个乐器
-            instruments.slice(0, 6).forEach(instrumentName => {
-                const instrumentItem = document.createElement('div');
-                instrumentItem.className = 'instrument-item-small';
-                instrumentItem.innerHTML = `
-                    <div class="instrument-icon">
-                        <i class="fas fa-guitar"></i>
-                    </div>
-                    <div class="instrument-name">${instrumentName}</div>
-                `;
-                
-                // 点击乐器跳转到乐器页面（简化版）
-                instrumentItem.addEventListener('click', function() {
-                    alert(`乐器：${instrumentName}\n详细内容请在乐器大全页面查看`);
-                });
-                
-                instrumentsList.appendChild(instrumentItem);
-            });
         }
         
         // 更新收藏按钮状态
